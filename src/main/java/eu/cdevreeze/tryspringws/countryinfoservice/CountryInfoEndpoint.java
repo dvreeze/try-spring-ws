@@ -60,7 +60,7 @@ public class CountryInfoEndpoint {
                         elem(new QName("", "ListOfCountryNamesByNameResult"))
                                 .plusChildren(
                                         countries.stream()
-                                                .map(v -> v.toXml("").asCanBeChild())
+                                                .map(v -> v.toXml().asCanBeChild())
                                                 .toList()
                                 ).withParentAttributeScope(NamespaceScope.of("tns", NS))
                 );
@@ -84,7 +84,7 @@ public class CountryInfoEndpoint {
                         elem(new QName("", "ListOfContinentsByNameResult"))
                                 .plusChildren(
                                         continents.stream()
-                                                .map(v -> v.toXml("").asCanBeChild())
+                                                .map(v -> v.toXml().asCanBeChild())
                                                 .toList()
                                 ).withParentAttributeScope(NamespaceScope.of("tns", NS))
                 );

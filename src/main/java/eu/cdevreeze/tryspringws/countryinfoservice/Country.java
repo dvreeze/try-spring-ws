@@ -20,7 +20,6 @@ import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 
 import javax.xml.namespace.QName;
 
-import static eu.cdevreeze.tryspringws.countryinfoservice.Constants.NS;
 import static eu.cdevreeze.yaidom4j.dom.GreenNodes.elem;
 import static eu.cdevreeze.yaidom4j.dom.GreenNodes.text;
 
@@ -31,9 +30,9 @@ import static eu.cdevreeze.yaidom4j.dom.GreenNodes.text;
  */
 public record Country(String isoCode, String name) {
 
-    public GreenNodes.Element toXml(String namespace) {
-        return elem(new QName(namespace, "tCountryCodeAndName"))
-                .plusChild(elem(new QName(namespace, "sISOCode")).plusChild(text(isoCode)))
-                .plusChild(elem(new QName(namespace, "sName")).plusChild(text(name)));
+    public GreenNodes.Element toXml() {
+        return elem(new QName("", "tCountryCodeAndName"))
+                .plusChild(elem(new QName("", "sISOCode")).plusChild(text(isoCode)))
+                .plusChild(elem(new QName("", "sName")).plusChild(text(name)));
     }
 }
