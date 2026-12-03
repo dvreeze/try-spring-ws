@@ -54,12 +54,12 @@ public class CountryInfoEndpoint {
 
         ObjectFactory factory = new ObjectFactory();
 
-        ListOfCountryNamesByNameResponseType countryNames = new ListOfCountryNamesByNameResponseType();
-        ArrayOfCountryNames arrayOfCountryNames = new ArrayOfCountryNames();
+        ListOfCountryNamesByNameResponseType countryNames = factory.createListOfCountryNamesByNameResponseType();
+        ArrayOfCountryNames arrayOfCountryNames = factory.createArrayOfCountryNames();
         arrayOfCountryNames.getTCountryCodeAndName().addAll(
                 countries.stream()
                         .map(c -> {
-                            var v = new CountryCodeAndName();
+                            var v = factory.createCountryCodeAndName();
                             v.setSISOCode(c.isoCode());
                             v.setSName(c.name());
                             return v;
@@ -80,12 +80,12 @@ public class CountryInfoEndpoint {
 
         ObjectFactory factory = new ObjectFactory();
 
-        ListOfContinentsByNameResponseType continentNames = new ListOfContinentsByNameResponseType();
-        ArrayOfContinents arrayOfContinentNames = new ArrayOfContinents();
+        ListOfContinentsByNameResponseType continentNames = factory.createListOfContinentsByNameResponseType();
+        ArrayOfContinents arrayOfContinentNames = factory.createArrayOfContinents();
         arrayOfContinentNames.getTContinent().addAll(
                 continents.stream()
                         .map(c -> {
-                            var v = new eu.cdevreeze.tryspringws.generated.jaxb.countryinfoservice.Continent();
+                            var v = factory.createContinent();
                             v.setSCode(c.code());
                             v.setSName(c.name());
                             return v;
