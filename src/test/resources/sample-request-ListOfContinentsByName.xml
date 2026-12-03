@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="https://soap-service-free.mock.beeceptor.com/CountryInfoService">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <tns:ListOfContinentsByName/>
+    </soapenv:Body>
+</soapenv:Envelope>
