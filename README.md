@@ -15,6 +15,7 @@ To test the web services there are some test SOAP XML messages. Send them to the
 curl --header "Content-Type: text/xml" \
   -d @src/test/resources/sample-request-ListOfContinentsByName.xml \
   http://localhost:8080/services/CountryInfoService > /tmp/ListOfContinentsByName-output.xml
+
 xmllint --format /tmp/ListOfContinentsByName-output.xml
 ```
 
@@ -24,5 +25,8 @@ or:
 curl --header "Content-Type: text/xml" \
   -d @src/test/resources/sample-request-ListOfCountryNamesByName.xml \
   http://localhost:8080/services/CountryInfoService > /tmp/ListOfCountryNamesByName-output.xml
+
 xmllint --format /tmp/ListOfCountryNamesByName-output.xml
 ```
+
+The WSDL of that endpoint can be found at "http://localhost:8080/services/CountryInfoService.wsdl".
