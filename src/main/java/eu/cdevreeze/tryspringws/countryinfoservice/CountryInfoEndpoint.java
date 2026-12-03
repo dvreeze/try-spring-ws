@@ -18,10 +18,8 @@ package eu.cdevreeze.tryspringws.countryinfoservice;
 
 import module java.base;
 import module java.xml;
-import eu.cdevreeze.yaidom4j.core.NamespaceScope;
-import eu.cdevreeze.yaidom4j.dom.GreenNodes;
-import eu.cdevreeze.yaidom4j.parse.JaxpDomToImmutableDomConverter;
-import eu.cdevreeze.yaidom4j.print.ImmutableDomToJaxpDomConverter;
+import eu.cdevreeze.tryspringws.generated.jaxb.countryinfoservice.*;
+import jakarta.xml.bind.JAXBElement;
 import org.springframework.util.Assert;
 import org.springframework.ws.server.endpoint.annotation.Endpoint;
 import org.springframework.ws.server.endpoint.annotation.PayloadRoot;
@@ -29,10 +27,13 @@ import org.springframework.ws.server.endpoint.annotation.RequestPayload;
 import org.springframework.ws.server.endpoint.annotation.ResponsePayload;
 
 import static eu.cdevreeze.tryspringws.countryinfoservice.Constants.NS;
-import static eu.cdevreeze.yaidom4j.dom.GreenNodes.elem;
 
 /**
  * Country info SOAP web service endpoint.
+ * <p>
+ * Note: First I tried to work with regular W3C DOM elements as requests and responses, but they are
+ * a hassle. This DOM model even predates the arrival of XML namespaces, which shows in the fact that
+ * an {@link org.w3c.dom.Element} cannot even be asked for its in-scope namespaces.
  *
  * @author Chris de Vreeze
  */
@@ -47,62 +48,63 @@ public class CountryInfoEndpoint {
 
     @PayloadRoot(localPart = "ListOfCountryNamesByName", namespace = NS)
     @ResponsePayload
-    public org.w3c.dom.Element getListOfCountries(@RequestPayload org.w3c.dom.Element request) throws ParserConfigurationException {
-        GreenNodes.Element immutableDomRequest = toImmutableElement(request);
-
+    public JAXBElement<ListOfCountryNamesByNameResponseType> getListOfCountries(
+            @RequestPayload JAXBElement<ListOfCountryNamesByNameType> request
+    ) {
         QName expectedName = new QName(NS, "ListOfCountryNamesByName", "tns");
-        Assert.state(immutableDomRequest.elementName().equals(expectedName), expectedName + " element name not found");
+        Assert.state(request.getName().equals(expectedName), expectedName + " element name not found");
 
         List<Country> countries = countryService.getCountries();
 
-        GreenNodes.Element response = elem(new QName(NS, "ListOfCountryNamesByNameResponse", "tns"))
-                .plusChild(
-                        elem(new QName("", "ListOfCountryNamesByNameResult"))
-                                .plusChildren(
-                                        countries.stream()
-                                                .map(v -> v.toXml().asCanBeChild())
-                                                .toList()
-                                ).withParentAttributeScope(NamespaceScope.of("tns", NS))
-                );
+        ListOfCountryNamesByNameResponseType countryNames = new ListOfCountryNamesByNameResponseType();
+        ArrayOfCountryNames arrayOfCountryNames = new ArrayOfCountryNames();
+        arrayOfCountryNames.getTCountryCodeAndName().addAll(
+                countries.stream()
+                        .map(c -> {
+                            var v = new CountryCodeAndName();
+                            v.setSISOCode(c.isoCode());
+                            v.setSName(c.name());
+                            return v;
+                        })
+                        .toList()
+        );
+        countryNames.setListOfCountryNamesByNameResult(arrayOfCountryNames);
 
-        org.w3c.dom.Document w3cDoc = DocumentBuilderFactory.newDefaultNSInstance().newDocumentBuilder().newDocument();
-        return toW3cDomElement(response, w3cDoc, response.namespaceScope());
+        return new JAXBElement<>(
+                new QName(NS, "ListOfCountryNamesByNameResponse"),
+                ListOfCountryNamesByNameResponseType.class,
+                countryNames
+        );
     }
 
     @PayloadRoot(localPart = "ListOfContinentsByName", namespace = NS)
     @ResponsePayload
-    public org.w3c.dom.Element getListOfContinents(@RequestPayload org.w3c.dom.Element request) throws ParserConfigurationException {
-        GreenNodes.Element immutableDomRequest = toImmutableElement(request);
-
+    public JAXBElement<ListOfContinentsByNameResponseType> getListOfContinents(
+            @RequestPayload JAXBElement<ListOfContinentsByNameType> request
+    ) {
         QName expectedName = new QName(NS, "ListOfContinentsByName", "tns");
-        Assert.state(immutableDomRequest.elementName().equals(expectedName), expectedName + " element name not found");
+        Assert.state(request.getName().equals(expectedName), expectedName + " element name not found");
 
         List<Continent> continents = countryService.getContinents();
 
-        GreenNodes.Element response = elem(new QName(NS, "ListOfContinentsByNameResponse", "tns"))
-                .plusChild(
-                        elem(new QName("", "ListOfContinentsByNameResult"))
-                                .plusChildren(
-                                        continents.stream()
-                                                .map(v -> v.toXml().asCanBeChild())
-                                                .toList()
-                                ).withParentAttributeScope(NamespaceScope.of("tns", NS))
-                );
+        ListOfContinentsByNameResponseType continentNames = new ListOfContinentsByNameResponseType();
+        ArrayOfContinents arrayOfContinentNames = new ArrayOfContinents();
+        arrayOfContinentNames.getTContinent().addAll(
+                continents.stream()
+                        .map(c -> {
+                            var v = new eu.cdevreeze.tryspringws.generated.jaxb.countryinfoservice.Continent();
+                            v.setSCode(c.code());
+                            v.setSName(c.name());
+                            return v;
+                        })
+                        .toList()
+        );
+        continentNames.setListOfContinentsByNameResult(arrayOfContinentNames);
 
-        org.w3c.dom.Document w3cDoc = DocumentBuilderFactory.newDefaultNSInstance().newDocumentBuilder().newDocument();
-        return toW3cDomElement(response, w3cDoc, response.namespaceScope());
-    }
-
-    private GreenNodes.Element toImmutableElement(org.w3c.dom.Element w3cDomElement) {
-        // A hack
-        NamespaceScope nsScope = Optional.ofNullable(w3cDomElement.getOwnerDocument())
-                .map(JaxpDomToImmutableDomConverter::convertDocument)
-                .map(d -> d.documentElement().namespaceScope())
-                .orElse(NamespaceScope.empty());
-        return JaxpDomToImmutableDomConverter.convertElement(w3cDomElement, nsScope);
-    }
-
-    private org.w3c.dom.Element toW3cDomElement(GreenNodes.Element element, org.w3c.dom.Document w3cDocument, NamespaceScope nsScope) {
-        return ImmutableDomToJaxpDomConverter.convertElement(element, w3cDocument, nsScope);
+        return new JAXBElement<>(
+                new QName(NS, "ListOfContinentsByNameResponse"),
+                ListOfContinentsByNameResponseType.class,
+                continentNames
+        );
     }
 }
