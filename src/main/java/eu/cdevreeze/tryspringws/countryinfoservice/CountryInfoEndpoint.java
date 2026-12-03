@@ -16,6 +16,8 @@
 
 package eu.cdevreeze.tryspringws.countryinfoservice;
 
+import module java.base;
+import module java.xml;
 import eu.cdevreeze.yaidom4j.core.NamespaceScope;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.parse.JaxpDomToImmutableDomConverter;
@@ -25,12 +27,6 @@ import org.springframework.ws.server.endpoint.annotation.Endpoint;
 import org.springframework.ws.server.endpoint.annotation.PayloadRoot;
 import org.springframework.ws.server.endpoint.annotation.RequestPayload;
 import org.springframework.ws.server.endpoint.annotation.ResponsePayload;
-
-import javax.xml.namespace.QName;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-import java.util.List;
-import java.util.Optional;
 
 import static eu.cdevreeze.tryspringws.countryinfoservice.Constants.NS;
 import static eu.cdevreeze.yaidom4j.dom.GreenNodes.elem;

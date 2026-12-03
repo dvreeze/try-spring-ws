@@ -16,10 +16,8 @@
 
 package eu.cdevreeze.tryspringws.countryinfoservice;
 
+import module java.base;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * Country info service implementation.

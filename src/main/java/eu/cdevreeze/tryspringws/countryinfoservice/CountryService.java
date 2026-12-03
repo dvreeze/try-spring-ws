@@ -16,7 +16,7 @@
 
 package eu.cdevreeze.tryspringws.countryinfoservice;
 
-import java.util.List;
+import module java.base;
 
 /**
  * Country info service API.
