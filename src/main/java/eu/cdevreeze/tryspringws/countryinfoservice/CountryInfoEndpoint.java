@@ -20,7 +20,6 @@ import module java.base;
 import module java.xml;
 import eu.cdevreeze.tryspringws.generated.jaxb.countryinfoservice.*;
 import jakarta.xml.bind.JAXBElement;
-import org.springframework.util.Assert;
 import org.springframework.ws.server.endpoint.annotation.Endpoint;
 import org.springframework.ws.server.endpoint.annotation.PayloadRoot;
 import org.springframework.ws.server.endpoint.annotation.RequestPayload;
@@ -51,10 +50,9 @@ public class CountryInfoEndpoint {
     public JAXBElement<ListOfCountryNamesByNameResponseType> getListOfCountries(
             @RequestPayload JAXBElement<ListOfCountryNamesByNameType> request
     ) {
-        QName expectedName = new QName(NS, "ListOfCountryNamesByName", "tns");
-        Assert.state(request.getName().equals(expectedName), expectedName + " element name not found");
-
         List<Country> countries = countryService.getCountries();
+
+        ObjectFactory factory = new ObjectFactory();
 
         ListOfCountryNamesByNameResponseType countryNames = new ListOfCountryNamesByNameResponseType();
         ArrayOfCountryNames arrayOfCountryNames = new ArrayOfCountryNames();
@@ -70,11 +68,7 @@ public class CountryInfoEndpoint {
         );
         countryNames.setListOfCountryNamesByNameResult(arrayOfCountryNames);
 
-        return new JAXBElement<>(
-                new QName(NS, "ListOfCountryNamesByNameResponse"),
-                ListOfCountryNamesByNameResponseType.class,
-                countryNames
-        );
+        return factory.createListOfCountryNamesByNameResponse(countryNames);
     }
 
     @PayloadRoot(localPart = "ListOfContinentsByName", namespace = NS)
@@ -82,10 +76,9 @@ public class CountryInfoEndpoint {
     public JAXBElement<ListOfContinentsByNameResponseType> getListOfContinents(
             @RequestPayload JAXBElement<ListOfContinentsByNameType> request
     ) {
-        QName expectedName = new QName(NS, "ListOfContinentsByName", "tns");
-        Assert.state(request.getName().equals(expectedName), expectedName + " element name not found");
-
         List<Continent> continents = countryService.getContinents();
+
+        ObjectFactory factory = new ObjectFactory();
 
         ListOfContinentsByNameResponseType continentNames = new ListOfContinentsByNameResponseType();
         ArrayOfContinents arrayOfContinentNames = new ArrayOfContinents();
@@ -101,10 +94,6 @@ public class CountryInfoEndpoint {
         );
         continentNames.setListOfContinentsByNameResult(arrayOfContinentNames);
 
-        return new JAXBElement<>(
-                new QName(NS, "ListOfContinentsByNameResponse"),
-                ListOfContinentsByNameResponseType.class,
-                continentNames
-        );
+        return factory.createListOfContinentsByNameResponse(continentNames);
     }
 }
