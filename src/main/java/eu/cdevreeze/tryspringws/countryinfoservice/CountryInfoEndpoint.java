@@ -50,19 +50,19 @@ public class CountryInfoEndpoint {
     public org.w3c.dom.Element getListOfCountries(@RequestPayload org.w3c.dom.Element request) throws ParserConfigurationException {
         GreenNodes.Element immutableDomRequest = toImmutableElement(request);
 
-        QName expectedName = new QName(NS, "ListOfCountryNamesByName");
+        QName expectedName = new QName(NS, "ListOfCountryNamesByName", "tns");
         Assert.state(immutableDomRequest.elementName().equals(expectedName), expectedName + " element name not found");
 
         List<Country> countries = countryService.getCountries();
 
-        GreenNodes.Element response = elem(new QName(NS, "ListOfCountryNamesByNameResponse"))
+        GreenNodes.Element response = elem(new QName(NS, "ListOfCountryNamesByNameResponse", "tns"))
                 .plusChild(
-                        elem(new QName(NS, "ListOfCountryNamesByNameResult"))
+                        elem(new QName("", "ListOfCountryNamesByNameResult"))
                                 .plusChildren(
                                         countries.stream()
-                                                .map(v -> v.toXml().asCanBeChild())
+                                                .map(v -> v.toXml("").asCanBeChild())
                                                 .toList()
-                                )
+                                ).withParentAttributeScope(NamespaceScope.of("tns", NS))
                 );
 
         org.w3c.dom.Document w3cDoc = DocumentBuilderFactory.newDefaultNSInstance().newDocumentBuilder().newDocument();
@@ -74,19 +74,19 @@ public class CountryInfoEndpoint {
     public org.w3c.dom.Element getListOfContinents(@RequestPayload org.w3c.dom.Element request) throws ParserConfigurationException {
         GreenNodes.Element immutableDomRequest = toImmutableElement(request);
 
-        QName expectedName = new QName(NS, "ListOfContinentsByName");
+        QName expectedName = new QName(NS, "ListOfContinentsByName", "tns");
         Assert.state(immutableDomRequest.elementName().equals(expectedName), expectedName + " element name not found");
 
         List<Continent> continents = countryService.getContinents();
 
-        GreenNodes.Element response = elem(new QName(NS, "ListOfContinentsByNameResponse"))
+        GreenNodes.Element response = elem(new QName(NS, "ListOfContinentsByNameResponse", "tns"))
                 .plusChild(
-                        elem(new QName(NS, "ListOfContinentsByNameResult"))
+                        elem(new QName("", "ListOfContinentsByNameResult"))
                                 .plusChildren(
                                         continents.stream()
-                                                .map(v -> v.toXml().asCanBeChild())
+                                                .map(v -> v.toXml("").asCanBeChild())
                                                 .toList()
-                                )
+                                ).withParentAttributeScope(NamespaceScope.of("tns", NS))
                 );
 
         org.w3c.dom.Document w3cDoc = DocumentBuilderFactory.newDefaultNSInstance().newDocumentBuilder().newDocument();

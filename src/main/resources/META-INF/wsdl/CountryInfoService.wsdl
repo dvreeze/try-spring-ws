@@ -3,6 +3,7 @@
 <wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="https://soap-service-free.mock.beeceptor.com/CountryInfoService" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="https://soap-service-free.mock.beeceptor.com/CountryInfoService">
     <wsdl:types>
         <xsd:schema targetNamespace="https://soap-service-free.mock.beeceptor.com/CountryInfoService">
+            <!-- Note that elementFormDefault is false by default -->
             <xsd:element name="ListOfContinentsByName" type="tns:ListOfContinentsByNameType"/>
             <xsd:element name="ListOfContinentsByNameResponse" type="tns:ListOfContinentsByNameResponseType"/>
             <xsd:element name="ListOfCountryNamesByName" type="tns:ListOfCountryNamesByNameType"/>

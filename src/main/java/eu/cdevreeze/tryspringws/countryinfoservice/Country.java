@@ -31,9 +31,9 @@ import static eu.cdevreeze.yaidom4j.dom.GreenNodes.text;
  */
 public record Country(String isoCode, String name) {
 
-    public GreenNodes.Element toXml() {
-        return elem(new QName(NS, "tCountryCodeAndName"))
-                .plusChild(elem(new QName(NS, "sISOCode")).plusChild(text(isoCode)))
-                .plusChild(elem(new QName(NS, "sName")).plusChild(text(name)));
+    public GreenNodes.Element toXml(String namespace) {
+        return elem(new QName(namespace, "tCountryCodeAndName"))
+                .plusChild(elem(new QName(namespace, "sISOCode")).plusChild(text(isoCode)))
+                .plusChild(elem(new QName(namespace, "sName")).plusChild(text(name)));
     }
 }

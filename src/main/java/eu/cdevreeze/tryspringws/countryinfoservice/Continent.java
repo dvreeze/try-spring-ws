@@ -31,9 +31,9 @@ import static eu.cdevreeze.yaidom4j.dom.GreenNodes.text;
  */
 public record Continent(String code, String name) {
 
-    public GreenNodes.Element toXml() {
-        return elem(new QName(NS, "tContinent"))
-                .plusChild(elem(new QName(NS, "sCode")).plusChild(text(code)))
-                .plusChild(elem(new QName(NS, "sName")).plusChild(text(name)));
+    public GreenNodes.Element toXml(String namespace) {
+        return elem(new QName(namespace, "tContinent"))
+                .plusChild(elem(new QName(namespace, "sCode")).plusChild(text(code)))
+                .plusChild(elem(new QName(namespace, "sName")).plusChild(text(name)));
     }
 }
