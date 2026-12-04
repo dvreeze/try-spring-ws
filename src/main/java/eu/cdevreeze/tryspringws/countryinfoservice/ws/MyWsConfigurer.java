@@ -16,18 +16,26 @@
 
 package eu.cdevreeze.tryspringws.countryinfoservice.ws;
 
+import eu.cdevreeze.tryspringws.jaxbext.yaidom4jext.Yaidom4jPayloadMethodProcessor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.ws.config.annotation.WsConfigurer;
 import org.springframework.ws.server.EndpointInterceptor;
+import org.springframework.ws.server.endpoint.adapter.method.MethodArgumentResolver;
+import org.springframework.ws.server.endpoint.adapter.method.MethodReturnValueHandler;
 import org.springframework.ws.soap.server.endpoint.interceptor.PayloadValidatingInterceptor;
 import org.springframework.ws.wsdl.wsdl11.SimpleWsdl11Definition;
 import org.springframework.ws.wsdl.wsdl11.Wsdl11Definition;
+import org.springframework.xml.validation.XmlValidator;
+import org.springframework.xml.validation.XmlValidatorFactory;
 import org.springframework.xml.xsd.SimpleXsdSchema;
 import org.springframework.xml.xsd.XsdSchema;
+import org.springframework.xml.xsd.XsdSchemaCollection;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
 
 /**
@@ -50,10 +58,38 @@ public class MyWsConfigurer implements WsConfigurer {
         interceptors.add(countryWebServicePayloadValidatingInterceptor());
     }
 
+    @Override
+    public void addArgumentResolvers(List<MethodArgumentResolver> argumentResolvers) {
+        argumentResolvers.add(new Yaidom4jPayloadMethodProcessor());
+    }
+
+    @Override
+    public void addReturnValueHandlers(List<MethodReturnValueHandler> returnValueHandlers) {
+        returnValueHandlers.add(new Yaidom4jPayloadMethodProcessor());
+    }
+
     @Bean
     public PayloadValidatingInterceptor countryWebServicePayloadValidatingInterceptor() {
         PayloadValidatingInterceptor validator = new PayloadValidatingInterceptor();
-        validator.setXsdSchema(countryWebServiceXsdSchema());
+
+        XsdSchemaCollection schemaCollection = new XsdSchemaCollection() {
+
+            @Override
+            public XsdSchema[] getXsdSchemas() {
+                return new XsdSchema[]{countryWebServiceXsdSchema(), countryWebService2XsdSchema()};
+            }
+
+            @Override
+            public XmlValidator createValidator() {
+                try {
+                    Resource[] schemaResources = new Resource[]{countryWebServiceXsdResource(), countryWebService2XsdResource()};
+                    return XmlValidatorFactory.createValidator(schemaResources, XmlValidatorFactory.SCHEMA_W3C_XML);
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            }
+        };
+        validator.setXsdSchemaCollection(schemaCollection);
         validator.setValidateRequest(true);
         validator.setValidateResponse(true);
         return validator;
@@ -70,6 +106,16 @@ public class MyWsConfigurer implements WsConfigurer {
     }
 
     @Bean
+    public ClassPathResource countryWebService2Wsdl11Resource() {
+        return new ClassPathResource("META-INF/wsdl/CountryInfoService2.wsdl");
+    }
+
+    @Bean
+    public ClassPathResource countryWebService2XsdResource() {
+        return new ClassPathResource("META-INF/wsdl/CountryInfoService2.xsd");
+    }
+
+    @Bean
     public Wsdl11Definition countryWebServiceWsdl11Definition() {
         Resource wsdlResource = countryWebServiceWsdl11Resource();
         var wsdl = new SimpleWsdl11Definition(wsdlResource);
@@ -82,6 +128,22 @@ public class MyWsConfigurer implements WsConfigurer {
         Resource xsdResource = countryWebServiceXsdResource();
         var xsd = new SimpleXsdSchema(xsdResource);
         xsd.setName("CountryInfoService");
+        return xsd;
+    }
+
+    @Bean
+    public Wsdl11Definition countryWebService2Wsdl11Definition() {
+        Resource wsdlResource = countryWebService2Wsdl11Resource();
+        var wsdl = new SimpleWsdl11Definition(wsdlResource);
+        wsdl.setName("CountryInfoService2");
+        return wsdl;
+    }
+
+    @Bean
+    public XsdSchema countryWebService2XsdSchema() {
+        Resource xsdResource = countryWebService2XsdResource();
+        var xsd = new SimpleXsdSchema(xsdResource);
+        xsd.setName("CountryInfoService2");
         return xsd;
     }
 }

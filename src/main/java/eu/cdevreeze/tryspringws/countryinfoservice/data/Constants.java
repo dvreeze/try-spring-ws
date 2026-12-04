@@ -24,4 +24,5 @@ package eu.cdevreeze.tryspringws.countryinfoservice.data;
 public class Constants {
 
     public static final String NS = "https://soap-service-free.mock.beeceptor.com/CountryInfoService";
+    public static final String NS2 = "https://soap-service-free.mock.beeceptor.com/CountryInfoService2";
 }

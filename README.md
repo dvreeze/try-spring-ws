@@ -33,3 +33,28 @@ xmllint --format /tmp/ListOfCountryNamesByName-output.xml
 ```
 
 The WSDL of that endpoint can be found at "http://localhost:8080/services/CountryInfoService.wsdl".
+
+The preceding endpoint uses JAXB request and response payloads.
+
+The next endpoint is the same, except that it takes and returns [yaidom4j](https://github.com/dvreeze/yaidom4j) payloads.
+The preceding "curl" commands become:
+
+```bash
+curl --header "Content-Type: text/xml" \
+  -d @src/test/resources/sample-request-ListOfContinentsByName2.xml \
+  http://localhost:8080/services/CountryInfoService2 > /tmp/ListOfContinentsByName2-output.xml
+
+xmllint --format /tmp/ListOfContinentsByName2-output.xml
+```
+
+and:
+
+```bash
+curl --header "Content-Type: text/xml" \
+  -d @src/test/resources/sample-request-ListOfCountryNamesByName2.xml \
+  http://localhost:8080/services/CountryInfoService2 > /tmp/ListOfCountryNamesByName2-output.xml
+
+xmllint --format /tmp/ListOfCountryNamesByName2-output.xml
+```
+
+The WSDL of this alternative endpoint can be found at "http://localhost:8080/services/CountryInfoService2.wsdl".
