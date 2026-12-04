@@ -14,10 +14,13 @@
  * limitations under the License.
  */
 
-package eu.cdevreeze.tryspringws.countryinfoservice;
+package eu.cdevreeze.tryspringws.countryinfoservice.ws;
 
 import module java.base;
 import module java.xml;
+import eu.cdevreeze.tryspringws.countryinfoservice.data.Continent;
+import eu.cdevreeze.tryspringws.countryinfoservice.data.Country;
+import eu.cdevreeze.tryspringws.countryinfoservice.service.CountryService;
 import eu.cdevreeze.tryspringws.generated.jaxb.countryinfoservice.*;
 import jakarta.xml.bind.JAXBElement;
 import org.springframework.ws.server.endpoint.annotation.Endpoint;
@@ -25,7 +28,7 @@ import org.springframework.ws.server.endpoint.annotation.PayloadRoot;
 import org.springframework.ws.server.endpoint.annotation.RequestPayload;
 import org.springframework.ws.server.endpoint.annotation.ResponsePayload;
 
-import static eu.cdevreeze.tryspringws.countryinfoservice.Constants.NS;
+import static eu.cdevreeze.tryspringws.countryinfoservice.data.Constants.NS;
 
 /**
  * Country info SOAP web service endpoint.

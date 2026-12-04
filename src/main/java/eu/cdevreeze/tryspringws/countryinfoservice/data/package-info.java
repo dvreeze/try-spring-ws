@@ -14,18 +14,12 @@
  * limitations under the License.
  */
 
-package eu.cdevreeze.tryspringws.countryinfoservice;
-
-import module java.base;
-
 /**
- * Country info service API.
+ * Country info data.
  *
  * @author Chris de Vreeze
  */
-public interface CountryService {
+@NullMarked
+package eu.cdevreeze.tryspringws.countryinfoservice.data;
 
-    List<Country> getCountries();
-
-    List<Continent> getContinents();
-}
+import org.jspecify.annotations.NullMarked;

@@ -14,14 +14,12 @@
  * limitations under the License.
  */
 
-package eu.cdevreeze.tryspringws.countryinfoservice;
-
 /**
- * Constants, in particular namespaces.
+ * Country info business service.
  *
  * @author Chris de Vreeze
  */
-public class Constants {
+@NullMarked
+package eu.cdevreeze.tryspringws.countryinfoservice.service;
 
-    public static final String NS = "https://soap-service-free.mock.beeceptor.com/CountryInfoService";
-}
+import org.jspecify.annotations.NullMarked;

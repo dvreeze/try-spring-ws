@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package eu.cdevreeze.tryspringws.countryinfoservice;
+package eu.cdevreeze.tryspringws.countryinfoservice.ws;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -31,16 +31,32 @@ import org.springframework.xml.xsd.XsdSchema;
 import java.util.List;
 
 /**
- * Web service configuration.
+ * Web service configuration and {@link WsConfigurer}.
+ * <p>
+ * Note: the application does not work if the EnableWs annotation is used here. Yes, I know, this annotation
+ * is implicitly honored in a Spring Boot application, but I did not expect the explicit use of this annotation
+ * to cause requests to the endpoint (and GET requests for the WSDL or XSD) to fail.
+ * <p>
+ * In all fairness, the documentation of the EnableWs annotation does warn that only 1 Configuration-annotated
+ * class must use this annotation.
  *
  * @author Chris de Vreeze
  */
-@Configuration(proxyBeanMethods = false)
-public class WebServiceConfig implements WsConfigurer {
+@Configuration
+public class MyWsConfigurer implements WsConfigurer {
 
     @Override
     public void addInterceptors(List<EndpointInterceptor> interceptors) {
         interceptors.add(countryWebServicePayloadValidatingInterceptor());
+    }
+
+    @Bean
+    public PayloadValidatingInterceptor countryWebServicePayloadValidatingInterceptor() {
+        PayloadValidatingInterceptor validator = new PayloadValidatingInterceptor();
+        validator.setXsdSchema(countryWebServiceXsdSchema());
+        validator.setValidateRequest(true);
+        validator.setValidateResponse(true);
+        return validator;
     }
 
     @Bean
@@ -56,21 +72,16 @@ public class WebServiceConfig implements WsConfigurer {
     @Bean
     public Wsdl11Definition countryWebServiceWsdl11Definition() {
         Resource wsdlResource = countryWebServiceWsdl11Resource();
-        return new SimpleWsdl11Definition(wsdlResource);
+        var wsdl = new SimpleWsdl11Definition(wsdlResource);
+        wsdl.setName("CountryInfoService");
+        return wsdl;
     }
 
     @Bean
     public XsdSchema countryWebServiceXsdSchema() {
         Resource xsdResource = countryWebServiceXsdResource();
-        return new SimpleXsdSchema(xsdResource);
-    }
-
-    @Bean
-    public PayloadValidatingInterceptor countryWebServicePayloadValidatingInterceptor() {
-        PayloadValidatingInterceptor validator = new PayloadValidatingInterceptor();
-        validator.setXsdSchema(countryWebServiceXsdSchema());
-        validator.setValidateRequest(true);
-        validator.setValidateResponse(true);
-        return validator;
+        var xsd = new SimpleXsdSchema(xsdResource);
+        xsd.setName("CountryInfoService");
+        return xsd;
     }
 }

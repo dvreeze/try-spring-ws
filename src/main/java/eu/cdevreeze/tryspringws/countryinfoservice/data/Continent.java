@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package eu.cdevreeze.tryspringws.countryinfoservice;
+package eu.cdevreeze.tryspringws.countryinfoservice.data;
 
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 

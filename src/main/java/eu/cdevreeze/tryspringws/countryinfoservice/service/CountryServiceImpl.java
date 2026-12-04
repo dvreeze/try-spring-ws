@@ -14,9 +14,11 @@
  * limitations under the License.
  */
 
-package eu.cdevreeze.tryspringws.countryinfoservice;
+package eu.cdevreeze.tryspringws.countryinfoservice.service;
 
 import module java.base;
+import eu.cdevreeze.tryspringws.countryinfoservice.data.Continent;
+import eu.cdevreeze.tryspringws.countryinfoservice.data.Country;
 import org.springframework.stereotype.Service;
 
 /**
