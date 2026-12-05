@@ -40,7 +40,7 @@ import java.util.List;
  * <p>
  * Note: the application does not work if the EnableWs annotation is used here. Yes, I know, this annotation
  * is implicitly honored in a Spring Boot application, but I did not expect the explicit use of this annotation
- * to cause failing requests to the endpoint (and GET requests for the WSDL or XSD).
+ * to cause silently failing requests to the endpoint (and silently failing GET requests for the WSDL or XSD).
  * <p>
  * In all fairness, the documentation of the EnableWs annotation does warn that only 1 Configuration-annotated
  * class must use this annotation.
