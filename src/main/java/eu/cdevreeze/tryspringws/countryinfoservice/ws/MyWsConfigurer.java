@@ -16,6 +16,7 @@
 
 package eu.cdevreeze.tryspringws.countryinfoservice.ws;
 
+import eu.cdevreeze.tryspringws.countryinfoservice.data.Constants;
 import eu.cdevreeze.tryspringws.jaxbext.yaidom4jext.Yaidom4jPayloadMethodProcessor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,17 +26,13 @@ import org.springframework.ws.config.annotation.WsConfigurer;
 import org.springframework.ws.server.EndpointInterceptor;
 import org.springframework.ws.server.endpoint.adapter.method.MethodArgumentResolver;
 import org.springframework.ws.server.endpoint.adapter.method.MethodReturnValueHandler;
+import org.springframework.ws.soap.server.endpoint.interceptor.PayloadRootSmartSoapEndpointInterceptor;
 import org.springframework.ws.soap.server.endpoint.interceptor.PayloadValidatingInterceptor;
 import org.springframework.ws.wsdl.wsdl11.SimpleWsdl11Definition;
 import org.springframework.ws.wsdl.wsdl11.Wsdl11Definition;
-import org.springframework.xml.validation.XmlValidator;
-import org.springframework.xml.validation.XmlValidatorFactory;
 import org.springframework.xml.xsd.SimpleXsdSchema;
 import org.springframework.xml.xsd.XsdSchema;
-import org.springframework.xml.xsd.XsdSchemaCollection;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.List;
 
 /**
@@ -55,7 +52,8 @@ public class MyWsConfigurer implements WsConfigurer {
 
     @Override
     public void addInterceptors(List<EndpointInterceptor> interceptors) {
-        interceptors.add(countryWebServicePayloadValidatingInterceptor());
+        interceptors.add(countryWebServiceValidator());
+        interceptors.add(countryWebService2Validator());
     }
 
     @Override
@@ -69,27 +67,38 @@ public class MyWsConfigurer implements WsConfigurer {
     }
 
     @Bean
+    public PayloadRootSmartSoapEndpointInterceptor countryWebServiceValidator() {
+        String localName = null;
+        return new PayloadRootSmartSoapEndpointInterceptor(
+                countryWebServicePayloadValidatingInterceptor(),
+                Constants.NS,
+                localName // PayloadRootSmartSoapEndpointInterceptor misses JSpecify annotations
+        );
+    }
+
+    @Bean
+    public PayloadRootSmartSoapEndpointInterceptor countryWebService2Validator() {
+        String localName = null;
+        return new PayloadRootSmartSoapEndpointInterceptor(
+                countryWebService2PayloadValidatingInterceptor(),
+                Constants.NS2,
+                localName // PayloadRootSmartSoapEndpointInterceptor misses JSpecify annotations
+        );
+    }
+
+    @Bean
     public PayloadValidatingInterceptor countryWebServicePayloadValidatingInterceptor() {
         PayloadValidatingInterceptor validator = new PayloadValidatingInterceptor();
+        validator.setXsdSchema(countryWebServiceXsdSchema());
+        validator.setValidateRequest(true);
+        validator.setValidateResponse(true);
+        return validator;
+    }
 
-        XsdSchemaCollection schemaCollection = new XsdSchemaCollection() {
-
-            @Override
-            public XsdSchema[] getXsdSchemas() {
-                return new XsdSchema[]{countryWebServiceXsdSchema(), countryWebService2XsdSchema()};
-            }
-
-            @Override
-            public XmlValidator createValidator() {
-                try {
-                    Resource[] schemaResources = new Resource[]{countryWebServiceXsdResource(), countryWebService2XsdResource()};
-                    return XmlValidatorFactory.createValidator(schemaResources, XmlValidatorFactory.SCHEMA_W3C_XML);
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
-                }
-            }
-        };
-        validator.setXsdSchemaCollection(schemaCollection);
+    @Bean
+    public PayloadValidatingInterceptor countryWebService2PayloadValidatingInterceptor() {
+        PayloadValidatingInterceptor validator = new PayloadValidatingInterceptor();
+        validator.setXsdSchema(countryWebService2XsdSchema());
         validator.setValidateRequest(true);
         validator.setValidateResponse(true);
         return validator;
