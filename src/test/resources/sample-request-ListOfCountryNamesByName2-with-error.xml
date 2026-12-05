@@ -2,6 +2,6 @@
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="https://soap-service-free.mock.beeceptor.com/CountryInfoService2">
     <soapenv:Header/>
     <soapenv:Body>
-        <tns:ListOfCountryNamesByNameOrSomethingLikeThat/>
+        <tns:ListOfCountryNamesByName disallowedAttr="disallowedAttrValue"/>
     </soapenv:Body>
 </soapenv:Envelope>
