@@ -59,7 +59,8 @@ public class Yaidom4jPayloadMethodProcessor extends AbstractPayloadSourceMethodP
         if (requestPayload instanceof ImmutableDomSource) {
             return ((ImmutableDomSource) requestPayload).getDocument().documentElement();
         }
-        // we have no other option than to transform
+        // Special-casing a DOMSource is hard, because a W3C DOM Element does not know its in-scope namespaces
+        // We have no other option than to transform
         ImmutableDomResult result = new ImmutableDomResult();
         transform(requestPayload, result);
         return result.getDocument().documentElement();
