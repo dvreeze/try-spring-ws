@@ -91,6 +91,7 @@ public class MyWsConfigurer implements WsConfigurer {
         PayloadValidatingInterceptor validator = new PayloadValidatingInterceptor();
         validator.setXsdSchema(countryWebServiceXsdSchema());
         validator.setValidateRequest(true);
+        // NOTE: Response validation takes place, but the response is sent anyway.
         validator.setValidateResponse(true);
         return validator;
     }
@@ -100,6 +101,7 @@ public class MyWsConfigurer implements WsConfigurer {
         PayloadValidatingInterceptor validator = new PayloadValidatingInterceptor();
         validator.setXsdSchema(countryWebService2XsdSchema());
         validator.setValidateRequest(true);
+        // NOTE: Response validation takes place, but the response is sent anyway.
         validator.setValidateResponse(true);
         return validator;
     }
