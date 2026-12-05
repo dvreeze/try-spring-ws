@@ -61,9 +61,9 @@ public class AlternativeCountryInfoEndpoint {
                                                 .map(v -> v.toXml().asCanBeChild())
                                                 .toList()
                                 )
-                ).withParentAttributeScope(NamespaceScope.of("tns", NS2));
+                ).withParentScopeIgnoringDefaultNS(NamespaceScope.of("tns", NS2));
 
-        return new Document(new GreenNodes.Document(Optional.empty(), List.of(response))).documentElement();
+        return new Document(GreenNodes.Document.of(response)).documentElement();
     }
 
     @PayloadRoot(localPart = "ListOfContinentsByName", namespace = NS2)
@@ -79,8 +79,8 @@ public class AlternativeCountryInfoEndpoint {
                                                 .map(v -> v.toXml().asCanBeChild())
                                                 .toList()
                                 )
-                ).withParentAttributeScope(NamespaceScope.of("tns", NS2));
+                ).withParentScopeIgnoringDefaultNS(NamespaceScope.of("tns", NS2));
 
-        return new Document(new GreenNodes.Document(Optional.empty(), List.of(response))).documentElement();
+        return new Document(GreenNodes.Document.of(response)).documentElement();
     }
 }

@@ -21,8 +21,8 @@ import module java.xml;
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.Element;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
-import eu.cdevreeze.yaidom4j.parse.ImmutableDomResult;
-import eu.cdevreeze.yaidom4j.print.ImmutableDomSource;
+import eu.cdevreeze.yaidom4j.io.ImmutableDomResult;
+import eu.cdevreeze.yaidom4j.io.ImmutableDomSource;
 import org.springframework.core.MethodParameter;
 import org.springframework.ws.server.endpoint.adapter.method.AbstractPayloadSourceMethodProcessor;
 
@@ -67,7 +67,7 @@ public class Yaidom4jPayloadMethodProcessor extends AbstractPayloadSourceMethodP
     }
 
     private Source doCreateResponsePayload(Element returnValue) {
-        GreenNodes.Document doc = new GreenNodes.Document(Optional.empty(), List.of(returnValue.greenTreeNode()));
+        GreenNodes.Document doc = GreenNodes.Document.of(returnValue.greenTreeNode());
         return new ImmutableDomSource(new Document(doc));
     }
 
