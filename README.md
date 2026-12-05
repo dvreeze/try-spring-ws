@@ -58,3 +58,19 @@ xmllint --format /tmp/ListOfCountryNamesByName2-output.xml
 ```
 
 The WSDL of this alternative endpoint can be found at "http://localhost:8080/services/CountryInfoService2.wsdl".
+
+To see validation of requests working (see warnings in the server log and/or use `curl` "verbosely"), try this:
+
+```bash
+curl --header "Content-Type: text/xml" -v \
+  -d @src/test/resources/sample-request-ListOfCountryNamesByName2-with-error.xml \
+  http://localhost:8080/services/CountryInfoService2
+```
+
+or, for the first endpoint:
+
+```bash
+curl --header "Content-Type: text/xml" -v \
+  -d @src/test/resources/sample-request-ListOfCountryNamesByName-with-error.xml \
+  http://localhost:8080/services/CountryInfoService
+```

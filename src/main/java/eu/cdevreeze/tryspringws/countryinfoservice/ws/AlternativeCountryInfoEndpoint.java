@@ -24,7 +24,6 @@ import eu.cdevreeze.yaidom4j.core.NamespaceScope;
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.Element;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
-import org.springframework.util.Assert;
 import org.springframework.ws.server.endpoint.annotation.Endpoint;
 import org.springframework.ws.server.endpoint.annotation.PayloadRoot;
 import org.springframework.ws.server.endpoint.annotation.RequestPayload;
@@ -52,9 +51,6 @@ public class AlternativeCountryInfoEndpoint {
     @PayloadRoot(localPart = "ListOfCountryNamesByName", namespace = NS2)
     @ResponsePayload
     public Element getCountries(@RequestPayload Element request) {
-        QName expectedName = new QName(NS2, "ListOfCountryNamesByName");
-        Assert.state(request.elementName().equals(expectedName), expectedName + " element name not found");
-
         List<Country> countries = countryService.getCountries();
 
         GreenNodes.Element response = elem(new QName(NS2, "ListOfCountryNamesByNameResponse", "tns"))
@@ -73,9 +69,6 @@ public class AlternativeCountryInfoEndpoint {
     @PayloadRoot(localPart = "ListOfContinentsByName", namespace = NS2)
     @ResponsePayload
     public Element getContinents(@RequestPayload Element request) {
-        QName expectedName = new QName(NS2, "ListOfContinentsByName");
-        Assert.state(request.elementName().equals(expectedName), expectedName + " element name not found");
-
         List<Continent> continents = countryService.getContinents();
 
         GreenNodes.Element response = elem(new QName(NS2, "ListOfContinentsByNameResponse", "tns"))
