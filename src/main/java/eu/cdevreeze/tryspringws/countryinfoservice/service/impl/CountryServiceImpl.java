@@ -39,7 +39,7 @@ public class CountryServiceImpl implements CountryService {
     @PersistenceUnit
     private EntityManagerFactory entityManagerFactory;
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     @Override
     public List<Country> getCountries() {
         return entityManagerFactory.callInTransaction(EntityAgent.class, entityAgent -> {
@@ -53,7 +53,7 @@ public class CountryServiceImpl implements CountryService {
         });
     }
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     @Override
     public List<Continent> getContinents() {
         return entityManagerFactory.callInTransaction(EntityAgent.class, entityAgent -> {
