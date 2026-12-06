@@ -16,6 +16,7 @@
 
 package eu.cdevreeze.tryspringws.countryinfoservice.data;
 
+import eu.cdevreeze.yaidom4j.core.NamespaceScope;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 
 import javax.xml.namespace.QName;
@@ -30,6 +31,11 @@ import static eu.cdevreeze.yaidom4j.dom.GreenNodes.text;
  */
 public record Country(String isoCode, String name) {
 
+    /**
+     * Converts this record to a {@link GreenNodes.Element}, without any regard to namespaces that might be in scope.
+     * Hence, consider using method {@link GreenNodes.Element#withParentScopeIgnoringDefaultNS(NamespaceScope)} once ready
+     * constructing an element tree.
+     */
     public GreenNodes.Element toXml() {
         return elem(new QName("", "tCountryCodeAndName"))
                 .plusChild(elem(new QName("", "sISOCode")).plusChild(text(isoCode)))
