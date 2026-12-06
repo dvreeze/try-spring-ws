@@ -18,13 +18,15 @@ package eu.cdevreeze.tryspringws;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 
 /**
  * Spring Boot application trying out SOAP web services through Spring-WS.
  *
  * @author Chris de Vreeze
  */
-@SpringBootApplication
+@SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
+// See https://www.baeldung.com/spring-boot-failed-to-configure-data-source
 public class TrySpringWsApplication {
 
     static void main(String[] args) {
