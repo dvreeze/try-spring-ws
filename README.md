@@ -74,3 +74,34 @@ curl --header "Content-Type: text/xml" -v \
   -d @src/test/resources/sample-request-ListOfCountryNamesByName-with-error.xml \
   http://localhost:8080/services/CountryInfoService
 ```
+
+Another alternative endpoint (also using yaidom4j, but using "green node" elements) can be found at
+"http://localhost:8080/services/CountryInfoService3.wsdl".
+
+Some requests to that endpoint are:
+
+```bash
+curl --header "Content-Type: text/xml" \
+  -d @src/test/resources/sample-request-ListOfContinentsByName3.xml \
+  http://localhost:8080/services/CountryInfoService3 > /tmp/ListOfContinentsByName3-output.xml
+
+xmllint --format /tmp/ListOfContinentsByName3-output.xml
+```
+
+and:
+
+```bash
+curl --header "Content-Type: text/xml" \
+  -d @src/test/resources/sample-request-ListOfCountryNamesByName3.xml \
+  http://localhost:8080/services/CountryInfoService3 > /tmp/ListOfCountryNamesByName3-output.xml
+
+xmllint --format /tmp/ListOfCountryNamesByName3-output.xml
+```
+
+and (for an "error request"):
+
+```bash
+curl --header "Content-Type: text/xml" -v \
+  -d @src/test/resources/sample-request-ListOfCountryNamesByName3-with-error.xml \
+  http://localhost:8080/services/CountryInfoService3
+```

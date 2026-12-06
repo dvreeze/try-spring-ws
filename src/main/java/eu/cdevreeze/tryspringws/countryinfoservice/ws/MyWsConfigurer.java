@@ -17,6 +17,7 @@
 package eu.cdevreeze.tryspringws.countryinfoservice.ws;
 
 import eu.cdevreeze.tryspringws.countryinfoservice.data.Constants;
+import eu.cdevreeze.tryspringws.jaxbext.yaidom4jext.Yaidom4jFallbackPayloadMethodProcessor;
 import eu.cdevreeze.tryspringws.jaxbext.yaidom4jext.Yaidom4jPayloadMethodProcessor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -54,16 +55,19 @@ public class MyWsConfigurer implements WsConfigurer {
     public void addInterceptors(List<EndpointInterceptor> interceptors) {
         interceptors.add(countryWebServiceValidator());
         interceptors.add(countryWebService2Validator());
+        interceptors.add(countryWebService3Validator());
     }
 
     @Override
     public void addArgumentResolvers(List<MethodArgumentResolver> argumentResolvers) {
         argumentResolvers.add(new Yaidom4jPayloadMethodProcessor());
+        argumentResolvers.add(new Yaidom4jFallbackPayloadMethodProcessor());
     }
 
     @Override
     public void addReturnValueHandlers(List<MethodReturnValueHandler> returnValueHandlers) {
         returnValueHandlers.add(new Yaidom4jPayloadMethodProcessor());
+        returnValueHandlers.add(new Yaidom4jFallbackPayloadMethodProcessor());
     }
 
     @Bean
@@ -82,6 +86,16 @@ public class MyWsConfigurer implements WsConfigurer {
         return new PayloadRootSmartSoapEndpointInterceptor(
                 countryWebService2PayloadValidatingInterceptor(),
                 Constants.NS2,
+                localName // PayloadRootSmartSoapEndpointInterceptor misses JSpecify annotations
+        );
+    }
+
+    @Bean
+    public PayloadRootSmartSoapEndpointInterceptor countryWebService3Validator() {
+        String localName = null;
+        return new PayloadRootSmartSoapEndpointInterceptor(
+                countryWebService3PayloadValidatingInterceptor(),
+                Constants.NS3,
                 localName // PayloadRootSmartSoapEndpointInterceptor misses JSpecify annotations
         );
     }
@@ -107,6 +121,16 @@ public class MyWsConfigurer implements WsConfigurer {
     }
 
     @Bean
+    public PayloadValidatingInterceptor countryWebService3PayloadValidatingInterceptor() {
+        PayloadValidatingInterceptor validator = new PayloadValidatingInterceptor();
+        validator.setXsdSchema(countryWebService3XsdSchema());
+        validator.setValidateRequest(true);
+        // NOTE: Response validation takes place, but the response is sent anyway.
+        validator.setValidateResponse(true);
+        return validator;
+    }
+
+    @Bean
     public ClassPathResource countryWebServiceWsdl11Resource() {
         return new ClassPathResource("META-INF/wsdl/CountryInfoService.wsdl");
     }
@@ -124,6 +148,16 @@ public class MyWsConfigurer implements WsConfigurer {
     @Bean
     public ClassPathResource countryWebService2XsdResource() {
         return new ClassPathResource("META-INF/wsdl/CountryInfoService2.xsd");
+    }
+
+    @Bean
+    public ClassPathResource countryWebService3Wsdl11Resource() {
+        return new ClassPathResource("META-INF/wsdl/CountryInfoService3.wsdl");
+    }
+
+    @Bean
+    public ClassPathResource countryWebService3XsdResource() {
+        return new ClassPathResource("META-INF/wsdl/CountryInfoService3.xsd");
     }
 
     @Bean
@@ -155,6 +189,22 @@ public class MyWsConfigurer implements WsConfigurer {
         Resource xsdResource = countryWebService2XsdResource();
         var xsd = new SimpleXsdSchema(xsdResource);
         xsd.setName("CountryInfoService2");
+        return xsd;
+    }
+
+    @Bean
+    public Wsdl11Definition countryWebService3Wsdl11Definition() {
+        Resource wsdlResource = countryWebService3Wsdl11Resource();
+        var wsdl = new SimpleWsdl11Definition(wsdlResource);
+        wsdl.setName("CountryInfoService3");
+        return wsdl;
+    }
+
+    @Bean
+    public XsdSchema countryWebService3XsdSchema() {
+        Resource xsdResource = countryWebService3XsdResource();
+        var xsd = new SimpleXsdSchema(xsdResource);
+        xsd.setName("CountryInfoService3");
         return xsd;
     }
 }

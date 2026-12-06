@@ -18,15 +18,17 @@ package eu.cdevreeze.tryspringws.jaxbext.yaidom4jext;
 
 import module java.base;
 import module java.xml;
-import eu.cdevreeze.yaidom4j.dom.Element;
-import eu.cdevreeze.yaidom4j.io.DocumentPrinters;
+import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.io.DocumentProducingSaxHandler;
+import eu.cdevreeze.yaidom4j.io.ImmutableDomToJaxpDomConverter;
 import org.springframework.core.MethodParameter;
 import org.springframework.ws.server.endpoint.adapter.method.AbstractPayloadSourceMethodProcessor;
 
 /**
- * Subclass of {@link AbstractPayloadSourceMethodProcessor} for yaidom4j {@link Element} payloads,
- * as an inefficient low tech fallback implementation.
+ * Subclass of {@link AbstractPayloadSourceMethodProcessor} for yaidom4j {@link GreenNodes.Element} payloads,
+ * as a low tech fallback implementation as alternative to {@link Yaidom4jPayloadMethodProcessor}.
+ * Note that this class concerns {@link GreenNodes.Element} instead of {@link eu.cdevreeze.yaidom4j.dom.Element},
+ * so both payload method processors can easily be used at the same time for different endpoints.
  * <p>
  * Heavily inspired by Spring's subclasses of {@link AbstractPayloadMethodProcessor}.
  *
@@ -41,7 +43,7 @@ public class Yaidom4jFallbackPayloadMethodProcessor extends AbstractPayloadSourc
 
     @Override
     protected Source createResponsePayload(MethodParameter returnType, Object returnValue) {
-        return doCreateResponsePayload((Element) returnValue);
+        return doCreateResponsePayload((GreenNodes.Element) returnValue);
     }
 
     @Override
@@ -54,20 +56,21 @@ public class Yaidom4jFallbackPayloadMethodProcessor extends AbstractPayloadSourc
         return supports(returnType);
     }
 
-    private Element doResolveRequestPayloadArgument(Source requestPayload) throws TransformerException {
-        // Inefficient
+    private GreenNodes.Element doResolveRequestPayloadArgument(Source requestPayload) throws TransformerException {
         DocumentProducingSaxHandler saxHandler = new DocumentProducingSaxHandler();
         transform(requestPayload, new SAXResult(saxHandler));
-        return saxHandler.resultingDocument().documentElement();
+        return saxHandler.resultingDocument().documentElement().greenTreeNode();
     }
 
-    private Source doCreateResponsePayload(Element returnValue) {
-        // Inefficient (is it better to generate StAX events to be read by an XMLEventReader wrapped in a StaxSource?)
-        String xmlString = DocumentPrinters.instance().print(returnValue);
-        return new StreamSource(new StringReader(xmlString));
+    private Source doCreateResponsePayload(GreenNodes.Element returnValue) {
+        // Somewhat inefficient
+        GreenNodes.Document doc = GreenNodes.Document.of(returnValue);
+        DocumentBuilderFactory dbf = DocumentBuilderFactory.newNSInstance();
+        org.w3c.dom.Document w3cDomDoc = ImmutableDomToJaxpDomConverter.convertDocument(doc, dbf);
+        return new DOMSource(w3cDomDoc);
     }
 
     private boolean supports(MethodParameter parameter) {
-        return Element.class.equals(parameter.getParameterType());
+        return GreenNodes.Element.class.equals(parameter.getParameterType());
     }
 }

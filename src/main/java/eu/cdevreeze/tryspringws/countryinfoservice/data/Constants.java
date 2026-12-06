@@ -25,4 +25,5 @@ public class Constants {
 
     public static final String NS = "https://soap-service-free.mock.beeceptor.com/CountryInfoService";
     public static final String NS2 = "https://soap-service-free.mock.beeceptor.com/CountryInfoService2";
+    public static final String NS3 = "https://soap-service-free.mock.beeceptor.com/CountryInfoService3";
 }
