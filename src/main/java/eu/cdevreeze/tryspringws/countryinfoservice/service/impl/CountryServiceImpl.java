@@ -25,7 +25,10 @@ import eu.cdevreeze.tryspringws.countryinfoservice.service.CountryService;
 import jakarta.persistence.EntityAgent;
 import jakarta.persistence.PersistenceAgent;
 import jakarta.transaction.Transactional;
+import org.hibernate.StatelessSession;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -36,15 +39,19 @@ import org.springframework.stereotype.Service;
 @Service
 public class CountryServiceImpl implements CountryService {
 
+    private static final Logger logger = LoggerFactory.getLogger(CountryServiceImpl.class);
+
+    // This is a proxy, and the "real" EntityAgent/StatelessSession is different all the time.
     @PersistenceAgent
-    @Nullable
-    private EntityAgent entityAgent;
+    private @Nullable EntityAgent entityAgent;
 
     @Transactional(rollbackOn = Exception.class)
     @Override
     public List<Country> getCountries() {
+        logStatelessSession(Objects.requireNonNull(entityAgent)); // Mind the particular StatelessSession instance
+
         String jpql = "select c from Country c";
-        return Objects.requireNonNull(entityAgent).createQuery(jpql, CountryEntity.class)
+        return entityAgent.createQuery(jpql, CountryEntity.class)
                 .getResultList()
                 .stream()
                 .map(v -> new Country(v.getAlpha2Code(), v.getName()))
@@ -55,12 +62,18 @@ public class CountryServiceImpl implements CountryService {
     @Transactional(rollbackOn = Exception.class)
     @Override
     public List<Continent> getContinents() {
+        logStatelessSession(Objects.requireNonNull(entityAgent)); // Mind the particular StatelessSession instance
+
         String jpql = "select c from Continent c";
-        return Objects.requireNonNull(entityAgent).createQuery(jpql, ContinentEntity.class)
+        return entityAgent.createQuery(jpql, ContinentEntity.class)
                 .getResultList()
                 .stream()
                 .map(v -> new Continent(v.getCode(), v.getName()))
                 .sorted(Comparator.comparing(Continent::name))
                 .collect(Collectors.collectingAndThen(Collectors.toList(), List::copyOf));
+    }
+
+    private void logStatelessSession(EntityAgent entityAgent) {
+        logger.debug("StatelessSession: {}", entityAgent.unwrap(StatelessSession.class));
     }
 }
