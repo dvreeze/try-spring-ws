@@ -23,9 +23,9 @@ import eu.cdevreeze.tryspringws.countryinfoservice.entity.ContinentEntity;
 import eu.cdevreeze.tryspringws.countryinfoservice.entity.CountryEntity;
 import eu.cdevreeze.tryspringws.countryinfoservice.service.CountryService;
 import jakarta.persistence.EntityAgent;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.PersistenceUnit;
+import jakarta.persistence.PersistenceAgent;
 import jakarta.transaction.Transactional;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 /**
@@ -36,34 +36,31 @@ import org.springframework.stereotype.Service;
 @Service
 public class CountryServiceImpl implements CountryService {
 
-    @PersistenceUnit
-    private EntityManagerFactory entityManagerFactory;
+    @PersistenceAgent
+    @Nullable
+    private EntityAgent entityAgent;
 
     @Transactional(rollbackOn = Exception.class)
     @Override
     public List<Country> getCountries() {
-        return entityManagerFactory.callInTransaction(EntityAgent.class, entityAgent -> {
-            String jpql = "select c from Country c";
-            return entityAgent.createQuery(jpql, CountryEntity.class)
-                    .getResultList()
-                    .stream()
-                    .map(v -> new Country(v.getAlpha2Code(), v.getName()))
-                    .sorted(Comparator.comparing(Country::name))
-                    .collect(Collectors.collectingAndThen(Collectors.toList(), List::copyOf));
-        });
+        String jpql = "select c from Country c";
+        return Objects.requireNonNull(entityAgent).createQuery(jpql, CountryEntity.class)
+                .getResultList()
+                .stream()
+                .map(v -> new Country(v.getAlpha2Code(), v.getName()))
+                .sorted(Comparator.comparing(Country::name))
+                .collect(Collectors.collectingAndThen(Collectors.toList(), List::copyOf));
     }
 
     @Transactional(rollbackOn = Exception.class)
     @Override
     public List<Continent> getContinents() {
-        return entityManagerFactory.callInTransaction(EntityAgent.class, entityAgent -> {
-            String jpql = "select c from Continent c";
-            return entityAgent.createQuery(jpql, ContinentEntity.class)
-                    .getResultList()
-                    .stream()
-                    .map(v -> new Continent(v.getCode(), v.getName()))
-                    .sorted(Comparator.comparing(Continent::name))
-                    .collect(Collectors.collectingAndThen(Collectors.toList(), List::copyOf));
-        });
+        String jpql = "select c from Continent c";
+        return Objects.requireNonNull(entityAgent).createQuery(jpql, ContinentEntity.class)
+                .getResultList()
+                .stream()
+                .map(v -> new Continent(v.getCode(), v.getName()))
+                .sorted(Comparator.comparing(Continent::name))
+                .collect(Collectors.collectingAndThen(Collectors.toList(), List::copyOf));
     }
 }
