@@ -22,10 +22,10 @@ import eu.cdevreeze.tryspringws.countryinfoservice.data.Country;
 import eu.cdevreeze.tryspringws.countryinfoservice.entity.ContinentEntity;
 import eu.cdevreeze.tryspringws.countryinfoservice.entity.CountryEntity;
 import eu.cdevreeze.tryspringws.countryinfoservice.service.CountryService;
-import jakarta.persistence.EntityAgent;
-import jakarta.persistence.PersistenceAgent;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
-import org.hibernate.StatelessSession;
+import org.hibernate.Session;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,17 +41,18 @@ public class CountryServiceImpl implements CountryService {
 
     private static final Logger logger = LoggerFactory.getLogger(CountryServiceImpl.class);
 
-    // This is a proxy, and the "real" EntityAgent/StatelessSession is different all the time.
-    @PersistenceAgent
-    private @Nullable EntityAgent entityAgent;
+    // If I try to use an EntityAgent instead, it seems that each query is executed twice, once with EntityAgent, once with EntityManager
+
+    @PersistenceContext
+    private @Nullable EntityManager entityManager;
 
     @Transactional(rollbackOn = Exception.class)
     @Override
     public List<Country> getCountries() {
-        logStatelessSession(Objects.requireNonNull(entityAgent)); // Mind the particular StatelessSession instance
+        logSession(Objects.requireNonNull(entityManager)); // Mind the particular Session instance
 
         String jpql = "select c from Country c";
-        return entityAgent.createQuery(jpql, CountryEntity.class)
+        return entityManager.createQuery(jpql, CountryEntity.class)
                 .getResultList()
                 .stream()
                 .map(v -> new Country(v.getAlpha2Code(), v.getName()))
@@ -62,10 +63,10 @@ public class CountryServiceImpl implements CountryService {
     @Transactional(rollbackOn = Exception.class)
     @Override
     public List<Continent> getContinents() {
-        logStatelessSession(Objects.requireNonNull(entityAgent)); // Mind the particular StatelessSession instance
+        logSession(Objects.requireNonNull(entityManager)); // Mind the particular Session instance
 
         String jpql = "select c from Continent c";
-        return entityAgent.createQuery(jpql, ContinentEntity.class)
+        return entityManager.createQuery(jpql, ContinentEntity.class)
                 .getResultList()
                 .stream()
                 .map(v -> new Continent(v.getCode(), v.getName()))
@@ -73,7 +74,7 @@ public class CountryServiceImpl implements CountryService {
                 .collect(Collectors.collectingAndThen(Collectors.toList(), List::copyOf));
     }
 
-    private void logStatelessSession(EntityAgent entityAgent) {
-        logger.debug("StatelessSession: {}", entityAgent.unwrap(StatelessSession.class));
+    private void logSession(EntityManager entityManager) {
+        logger.debug("Session: {}", entityManager.unwrap(Session.class));
     }
 }

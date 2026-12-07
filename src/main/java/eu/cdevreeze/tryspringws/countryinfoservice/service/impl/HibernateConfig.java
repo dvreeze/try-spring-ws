@@ -16,11 +16,12 @@
 
 package eu.cdevreeze.tryspringws.countryinfoservice.service.impl;
 
+import eu.cdevreeze.tryspringws.countryinfoservice.entity.ContinentEntity;
+import eu.cdevreeze.tryspringws.countryinfoservice.entity.CountryEntity;
 import jakarta.persistence.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.orm.jpa.JpaTransactionManager;
-import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
@@ -32,25 +33,15 @@ import org.springframework.transaction.PlatformTransactionManager;
 @Configuration
 public class HibernateConfig {
 
-    // Something is off in the wiring. It seems each query is executed twice, once with an EntityManager, once with an EntityAgent.
-
-    @Bean
-    public LocalContainerEntityManagerFactoryBean entityManagerFactory() {
-        LocalContainerEntityManagerFactoryBean emf = new LocalContainerEntityManagerFactoryBean();
-        emf.setPersistenceConfiguration(persistenceConfiguration());
-        emf.setPackagesToScan("eu.cdevreeze.tryspringws.countryinfoservice.entity");
-        return emf;
-    }
-
     @Bean
     public PlatformTransactionManager hibernateTransactionManager() {
         JpaTransactionManager transactionManager = new JpaTransactionManager();
-        transactionManager.setEntityManagerFactory(entityManagerFactory().getObject());
+        transactionManager.setEntityManagerFactory(entityManagerFactory());
         return transactionManager;
     }
 
     @Bean
-    public PersistenceConfiguration persistenceConfiguration() {
+    public EntityManagerFactory entityManagerFactory() {
         PersistenceConfiguration persistenceConfig = new PersistenceConfiguration("countries")
                 .transactionType(PersistenceUnitTransactionType.RESOURCE_LOCAL)
                 .defaultToOneFetchType(FetchType.LAZY)
@@ -60,10 +51,12 @@ public class HibernateConfig {
                 .property(Persistence.ConnectionProperties.JDBC_USER, "postgres")
                 .property(Persistence.ConnectionProperties.JDBC_PASSWORD, "postgres") // don't do this in production!
                 .property("hibernate.connection.provider_class", "AgroalConnectionProvider")
-                .schemaManagementDatabaseAction(SchemaManagementAction.VALIDATE);
+                .schemaManagementDatabaseAction(SchemaManagementAction.VALIDATE)
+                .managedClass(CountryEntity.class)
+                .managedClass(ContinentEntity.class);
         if (persistenceConfig.defaultToOneFetchType() != FetchType.LAZY) {
             throw new IllegalStateException("By all means, the default to-one fetch type must be set to LAZY");
         }
-        return persistenceConfig;
+        return persistenceConfig.createEntityManagerFactory();
     }
 }
