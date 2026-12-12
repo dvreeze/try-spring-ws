@@ -66,11 +66,15 @@ To use a list of all countries, see [Country Codes](https://www.iban.com/country
 
 ## Testing web services manually
 
+### Using JAXB
+
+First start program `eu.cdevreeze.tryspringws.usingpayloadmapping.TrySpringWsApplication`.
+
 To test the web services there are some test SOAP XML messages. Send them to the endpoint(s) like so:
 
 ```bash
 curl --header "Content-Type: text/xml" \
-  -d @src/test/resources/sample-request-ListOfContinentsByName.xml \
+  -d @using-payload-mapping/src/test/resources/sample-request-ListOfContinentsByName.xml \
   http://localhost:8080/services/CountryInfoService > /tmp/ListOfContinentsByName-output.xml
 
 xmllint --format /tmp/ListOfContinentsByName-output.xml
@@ -80,13 +84,15 @@ or:
 
 ```bash
 curl --header "Content-Type: text/xml" \
-  -d @src/test/resources/sample-request-ListOfCountryNamesByName.xml \
+  -d @using-payload-mapping/src/test/resources/sample-request-ListOfCountryNamesByName.xml \
   http://localhost:8080/services/CountryInfoService > /tmp/ListOfCountryNamesByName-output.xml
 
 xmllint --format /tmp/ListOfCountryNamesByName-output.xml
 ```
 
 The WSDL of that endpoint can be found at "http://localhost:8080/services/CountryInfoService.wsdl".
+
+### Using yaidom4j
 
 The preceding endpoint uses JAXB request and response payloads.
 
@@ -95,7 +101,7 @@ The preceding "curl" commands become:
 
 ```bash
 curl --header "Content-Type: text/xml" \
-  -d @src/test/resources/sample-request-ListOfContinentsByName2.xml \
+  -d @using-payload-mapping/src/test/resources/sample-request-ListOfContinentsByName2.xml \
   http://localhost:8080/services/CountryInfoService2 > /tmp/ListOfContinentsByName2-output.xml
 
 xmllint --format /tmp/ListOfContinentsByName2-output.xml
@@ -105,7 +111,7 @@ and:
 
 ```bash
 curl --header "Content-Type: text/xml" \
-  -d @src/test/resources/sample-request-ListOfCountryNamesByName2.xml \
+  -d @using-payload-mapping/src/test/resources/sample-request-ListOfCountryNamesByName2.xml \
   http://localhost:8080/services/CountryInfoService2 > /tmp/ListOfCountryNamesByName2-output.xml
 
 xmllint --format /tmp/ListOfCountryNamesByName2-output.xml
@@ -117,7 +123,7 @@ To see validation of requests working (see warnings in the server log and/or use
 
 ```bash
 curl --header "Content-Type: text/xml" -v \
-  -d @src/test/resources/sample-request-ListOfCountryNamesByName2-with-error.xml \
+  -d @using-payload-mapping/src/test/resources/sample-request-ListOfCountryNamesByName2-with-error.xml \
   http://localhost:8080/services/CountryInfoService2
 ```
 
@@ -125,9 +131,11 @@ or, for the first endpoint:
 
 ```bash
 curl --header "Content-Type: text/xml" -v \
-  -d @src/test/resources/sample-request-ListOfCountryNamesByName-with-error.xml \
+  -d @using-payload-mapping/src/test/resources/sample-request-ListOfCountryNamesByName-with-error.xml \
   http://localhost:8080/services/CountryInfoService
 ```
+
+### Using yaidom4j "green nodes"
 
 Another alternative endpoint (also using yaidom4j, but using "green node" elements) can be found at
 "http://localhost:8080/services/CountryInfoService3.wsdl".
@@ -136,7 +144,7 @@ Some requests to that endpoint are:
 
 ```bash
 curl --header "Content-Type: text/xml" \
-  -d @src/test/resources/sample-request-ListOfContinentsByName3.xml \
+  -d @using-payload-mapping/src/test/resources/sample-request-ListOfContinentsByName3.xml \
   http://localhost:8080/services/CountryInfoService3 > /tmp/ListOfContinentsByName3-output.xml
 
 xmllint --format /tmp/ListOfContinentsByName3-output.xml
@@ -146,7 +154,7 @@ and:
 
 ```bash
 curl --header "Content-Type: text/xml" \
-  -d @src/test/resources/sample-request-ListOfCountryNamesByName3.xml \
+  -d @using-payload-mapping/src/test/resources/sample-request-ListOfCountryNamesByName3.xml \
   http://localhost:8080/services/CountryInfoService3 > /tmp/ListOfCountryNamesByName3-output.xml
 
 xmllint --format /tmp/ListOfCountryNamesByName3-output.xml
@@ -156,6 +164,33 @@ and (for an "error request"):
 
 ```bash
 curl --header "Content-Type: text/xml" -v \
-  -d @src/test/resources/sample-request-ListOfCountryNamesByName3-with-error.xml \
+  -d @using-payload-mapping/src/test/resources/sample-request-ListOfCountryNamesByName3-with-error.xml \
   http://localhost:8080/services/CountryInfoService3
 ```
+
+### Using WS-Addressing
+
+First stop program `eu.cdevreeze.tryspringws.usingpayloadmapping.TrySpringWsApplication`.
+Then start program `eu.cdevreeze.tryspringws.usingwsaddressing.TrySpringWsApplication`.
+
+Using WS-Addressing (in combination with yaidom4j) some corresponding requests are:
+
+```bash
+curl --header "Content-Type: text/xml" \
+  -d @using-ws-addressing/src/test/resources/sample-request-ListOfContinentsByName4.xml \
+  http://localhost:8080/services/CountryInfoService4 > /tmp/ListOfContinentsByName4-output.xml
+
+xmllint --format /tmp/ListOfContinentsByName4-output.xml
+```
+
+and:
+
+```bash
+curl --header "Content-Type: text/xml" \
+  -d @using-ws-addressing/src/test/resources/sample-request-ListOfCountryNamesByName4.xml \
+  http://localhost:8080/services/CountryInfoService4 > /tmp/ListOfCountryNamesByName4-output.xml
+
+xmllint --format /tmp/ListOfCountryNamesByName4-output.xml
+```
+
+

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                  xmlns:tns="https://soap-service-free.mock.beeceptor.com/CountryInfoService4"
+                  xmlns:wsa="http://www.w3.org/2005/08/addressing">
+    <soapenv:Header>
+        <wsa:To>http://country-service/</wsa:To>
+        <wsa:Action>http://country-service/unknownAction</wsa:Action>
+    </soapenv:Header>
+    <soapenv:Body>
+        <tns:ListOfCountryNamesByName/>
+    </soapenv:Body>
+</soapenv:Envelope>
