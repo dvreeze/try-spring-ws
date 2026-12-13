@@ -16,7 +16,6 @@
 
 package eu.cdevreeze.tryspringws.usingpayloadmapping;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -26,7 +25,6 @@ import org.springframework.boot.test.context.SpringBootTest;
  * @author Chris de Vreeze
  */
 @SpringBootTest
-@Disabled // TODO Fix wiring with test database
 class TrySpringWsApplicationTests {
 
     @Test
