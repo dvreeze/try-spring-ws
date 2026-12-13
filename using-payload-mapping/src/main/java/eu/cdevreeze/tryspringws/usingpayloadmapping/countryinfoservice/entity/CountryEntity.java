@@ -37,10 +37,12 @@ public class CountryEntity {
     private String name;
 
     @Basic(optional = false)
+    @Column(name = "alpha2code")
     @JdbcType(CharJdbcType.class)
     private String alpha2Code;
 
     @Basic(optional = false)
+    @Column(name = "alpha3code")
     @JdbcType(CharJdbcType.class)
     private String alpha3Code;
 
