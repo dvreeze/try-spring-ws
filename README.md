@@ -9,6 +9,7 @@ Some relevant links about this topic (WSDL, SOAP, Spring-WS etc.) are:
 * [Spring-WS](https://docs.spring.io/spring-ws/docs/current/reference/html/)
 * [Producing SOAP web service with Spring-WS](https://spring.io/guides/gs/producing-web-service)
 * [Spring-WS API documentation](https://docs.spring.io/spring-ws/docs/current/api/)
+* [Spring Boot explained by Marco Behler](https://www.marcobehler.com/guides/spring-boot-autoconfiguration)
 
 ## Prerequisites
 
@@ -193,4 +194,18 @@ curl --header "Content-Type: text/xml" \
 xmllint --format /tmp/ListOfCountryNamesByName4-output.xml
 ```
 
+and (for "error requests"):
 
+```bash
+curl --header "Content-Type: text/xml" -v \
+  -d @using-ws-addressing/src/test/resources/sample-request-ListOfCountryNamesByName4-with-wsa-error1.xml \
+  http://localhost:8080/services/CountryInfoService4
+```
+
+and:
+
+```bash
+curl --header "Content-Type: text/xml" -v \
+  -d @using-ws-addressing/src/test/resources/sample-request-ListOfCountryNamesByName4-with-wsa-error2.xml \
+  http://localhost:8080/services/CountryInfoService4
+```
