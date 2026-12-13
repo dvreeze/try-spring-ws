@@ -10,8 +10,12 @@ Some relevant links about this topic (WSDL, SOAP, Spring-WS etc.) are:
 * [Producing SOAP web service with Spring-WS](https://spring.io/guides/gs/producing-web-service)
 * [Spring-WS API documentation](https://docs.spring.io/spring-ws/docs/current/api/)
 * [Spring Boot explained by Marco Behler](https://www.marcobehler.com/guides/spring-boot-autoconfiguration)
+
+Some relevant Spring Boot `AutoConfiguration` classes in this context are:
+
 * [Spring Boot Class WebServicesAutoConfiguration](https://docs.spring.io/spring-boot/api/java/org/springframework/boot/webservices/autoconfigure/WebServicesAutoConfiguration.html)
 * [Spring Boot Class DataSourceAutoConfiguration](https://docs.spring.io/spring-boot/api/java/org/springframework/boot/jdbc/autoconfigure/DataSourceAutoConfiguration.html)
+* [Spring Boot Class HibernateJpaAutoConfiguration](https://docs.spring.io/spring-boot/api/java/org/springframework/boot/hibernate/autoconfigure/HibernateJpaAutoConfiguration.html)
 
 ## Prerequisites
 
