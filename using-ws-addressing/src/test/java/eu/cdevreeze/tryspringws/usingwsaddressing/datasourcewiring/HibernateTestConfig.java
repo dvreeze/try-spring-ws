@@ -14,27 +14,49 @@
  * limitations under the License.
  */
 
-package eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.service.impl;
+package eu.cdevreeze.tryspringws.usingwsaddressing.datasourcewiring;
 
 import eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.entity.ContinentEntity;
 import eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.entity.CountryEntity;
 import jakarta.persistence.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * Hibernate configuration. Also see <a href="https://www.baeldung.com/hibernate-spring">Hibernate Spring</a>,
- * but keep in mind that Spring Boot can autoconfigure many of the beans mentioned there.
+ * Hibernate configuration for use in test code.
  *
  * @author Chris de Vreeze
  */
 @Configuration
-public class HibernateConfig {
+@ConditionalOnClass(Test.class)
+@PropertySource("classpath:/datasource-test.properties")
+public class HibernateTestConfig {
+
+    private final String driverClassName;
+    private final String jdbcUrl;
+    private final String userName;
+    private final String password;
+
+    public HibernateTestConfig(
+            @Value("${datasource.driver-class-name}") String driverClassName,
+            @Value("${datasource.jdbc-url}") String jdbcUrl,
+            @Value("${datasource.username}") String userName,
+            @Value("${datasource.password}") String password
+    ) {
+        this.driverClassName = driverClassName;
+        this.jdbcUrl = jdbcUrl;
+        this.userName = userName;
+        this.password = password;
+    }
 
     @Bean
-    public PlatformTransactionManager hibernateTransactionManager() {
+    public PlatformTransactionManager transactionManager() {
         JpaTransactionManager transactionManager = new JpaTransactionManager();
         transactionManager.setEntityManagerFactory(entityManagerFactory());
         return transactionManager;
@@ -42,16 +64,15 @@ public class HibernateConfig {
 
     @Bean
     public EntityManagerFactory entityManagerFactory() {
-        PersistenceConfiguration persistenceConfig = new PersistenceConfiguration("countries")
+        PersistenceConfiguration persistenceConfig = new PersistenceConfiguration("countries-test")
                 .transactionType(PersistenceUnitTransactionType.RESOURCE_LOCAL)
                 .defaultToOneFetchType(FetchType.LAZY)
                 .provider("org.hibernate.jpa.HibernatePersistenceProvider")
-                .property(PersistenceConfiguration.JDBC_DRIVER, "org.postgresql.Driver") // no connection pooling
-                .property(Persistence.ConnectionProperties.JDBC_URL, "jdbc:postgresql://localhost:5432/countries")
-                .property(Persistence.ConnectionProperties.JDBC_USER, "postgres")
-                .property(Persistence.ConnectionProperties.JDBC_PASSWORD, "postgres") // don't do this in production!
-                .property("hibernate.connection.provider_class", "AgroalConnectionProvider")
-                .schemaManagementDatabaseAction(SchemaManagementAction.VALIDATE)
+                .property(PersistenceConfiguration.JDBC_DRIVER, driverClassName)
+                .property(Persistence.ConnectionProperties.JDBC_URL, jdbcUrl)
+                .property(Persistence.ConnectionProperties.JDBC_USER, userName)
+                .property(Persistence.ConnectionProperties.JDBC_PASSWORD, password)
+                .schemaManagementDatabaseAction(SchemaManagementAction.DROP_AND_CREATE)
                 .managedClass(CountryEntity.class)
                 .managedClass(ContinentEntity.class);
         if (persistenceConfig.defaultToOneFetchType() != FetchType.LAZY) {
