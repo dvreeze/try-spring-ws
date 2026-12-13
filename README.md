@@ -6,10 +6,11 @@ Some relevant links about this topic (WSDL, SOAP, Spring-WS etc.) are:
 
 * [Which WSDL](https://developer.ibm.com/articles/ws-whichwsdl/)
 * [WSDL Basics](https://learning.sap.com/courses/devoloping-soap-web-services-on-sap-erp/explaining-wsdl-basics_c529eee3-752c-4a2e-a2d4-9974a1700b44)
-* [Spring-WS](https://docs.spring.io/spring-ws/docs/current/reference/html/)
+* [Spring-WS](https://docs.spring.io/spring-ws/docs/current/reference/html/) (without its support in Spring Boot)
 * [Producing SOAP web service with Spring-WS](https://spring.io/guides/gs/producing-web-service)
 * [Spring-WS API documentation](https://docs.spring.io/spring-ws/docs/current/api/)
 * [Spring Boot explained by Marco Behler](https://www.marcobehler.com/guides/spring-boot-autoconfiguration)
+* [Class WebServicesAutoConfiguration](https://docs.spring.io/spring-boot/api/java/org/springframework/boot/webservices/autoconfigure/WebServicesAutoConfiguration.html)
 
 ## Prerequisites
 
