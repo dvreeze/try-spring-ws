@@ -108,17 +108,14 @@ class CountryInfoEndpointUsingWsAddressingTest {
                 .plusChild(
                         elem(new QName(SOAPENV_NS, "Header", "soapenv"))
                                 .plusChild(
-                                        elem(new QName(WSA_NS, "To", "wsa"))
-                                                .plusChild(text(wsaTo))
+                                        elem(new QName(WSA_NS, "To", "wsa")).plusChild(text(wsaTo))
                                 )
                                 .plusChild(
-                                        elem(new QName(WSA_NS, "Action", "wsa"))
-                                                .plusChild(text(wsaAction))
+                                        elem(new QName(WSA_NS, "Action", "wsa")).plusChild(text(wsaAction))
                                 )
                 )
                 .plusChild(
-                        elem(new QName(SOAPENV_NS, "Body", "soapenv"))
-                                .plusChild(requestPayloadElem)
+                        elem(new QName(SOAPENV_NS, "Body", "soapenv")).plusChild(requestPayloadElem)
                 )
                 .withParentScopeIgnoringDefaultNS(NamespaceScope.empty());
     }
