@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-package eu.cdevreeze.tryspringws.usingpayloadmapping.datasourcewiring;
+package eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.datasourcewiring;
 
-import eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.entity.ContinentEntity;
-import eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.entity.CountryEntity;
+import eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.entity.ContinentEntity;
+import eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.entity.CountryEntity;
 import jakarta.persistence.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
