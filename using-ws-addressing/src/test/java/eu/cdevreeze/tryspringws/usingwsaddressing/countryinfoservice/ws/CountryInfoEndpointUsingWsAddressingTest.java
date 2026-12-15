@@ -37,6 +37,7 @@ import java.util.List;
 
 import static eu.cdevreeze.yaidom4j.dom.GreenNodes.elem;
 import static eu.cdevreeze.yaidom4j.dom.GreenNodes.text;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 import static org.springframework.ws.test.server.RequestCreators.withSoapEnvelope;
 import static org.springframework.ws.test.server.ResponseMatchers.*;
@@ -63,7 +64,7 @@ class CountryInfoEndpointUsingWsAddressingTest {
     private CountryService countryService;
 
     @Test
-    @DisplayName("should return all countries")
+    @DisplayName("should return all countries on valid request for countries")
     void shouldReturnCountries() throws IOException {
         // Given
         when(countryService.getCountries()).thenReturn(
@@ -97,6 +98,44 @@ class CountryInfoEndpointUsingWsAddressingTest {
                 .andExpect(noFault())
                 .andExpect(payload(new ImmutableDomSource(expectedResponse)))
                 .andExpect(validPayload(new ClassPathResource("/META-INF/wsdl/CountryInfoService4.xsd")));
+    }
+
+    @Test
+    @DisplayName("cannot find an endpoint on an invalid wsa:To value")
+    void shouldReturnFaultOnWrongWsaTo() {
+        // When & Then
+        GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns"));
+        String invalidWsaTo = "http://invalid-wsa-to/";
+        GreenNodes.Element requestEnvelopeElem = wrapInRequestEnvelope(
+                requestPayloadElem,
+                invalidWsaTo,
+                "http://country-service/getCountries"
+        );
+        Document requestEnvelope = new Document(GreenNodes.Document.of(requestEnvelopeElem));
+
+        assertThrows(
+                AssertionError.class,
+                () -> mockWebServiceClient.sendRequest(withSoapEnvelope(new ImmutableDomSource(requestEnvelope)))
+        );
+    }
+
+    @Test
+    @DisplayName("cannot find an endpoint on an invalid wsa:Action value")
+    void shouldReturnFaultOnWrongWsaAction() {
+        // When & Then
+        GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns"));
+        String invalidWsaAction = "http://country-service/invalid-wsa-action";
+        GreenNodes.Element requestEnvelopeElem = wrapInRequestEnvelope(
+                requestPayloadElem,
+                "http://country-service/",
+                invalidWsaAction
+        );
+        Document requestEnvelope = new Document(GreenNodes.Document.of(requestEnvelopeElem));
+
+        assertThrows(
+                AssertionError.class,
+                () -> mockWebServiceClient.sendRequest(withSoapEnvelope(new ImmutableDomSource(requestEnvelope)))
+        );
     }
 
     private GreenNodes.Element wrapInRequestEnvelope(
