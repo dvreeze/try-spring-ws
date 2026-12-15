@@ -102,7 +102,7 @@ class CountryInfoEndpointUsingWsAddressingTest {
 
     @Test
     @DisplayName("cannot find an endpoint on an invalid wsa:To value")
-    void shouldReturnFaultOnWrongWsaTo() {
+    void shouldNotFindEndpointOnWrongWsaTo() {
         // When & Then
         GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns"));
         String invalidWsaTo = "http://invalid-wsa-to/";
@@ -121,7 +121,7 @@ class CountryInfoEndpointUsingWsAddressingTest {
 
     @Test
     @DisplayName("cannot find an endpoint on an invalid wsa:Action value")
-    void shouldReturnFaultOnWrongWsaAction() {
+    void shouldNotFindEndpointOnWrongWsaAction() {
         // When & Then
         GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns"));
         String invalidWsaAction = "http://country-service/invalid-wsa-action";
