@@ -16,19 +16,38 @@
 
 package eu.cdevreeze.tryspringws.usingpayloadmapping;
 
+import eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.datasourcewiring.HibernateConfig;
+import eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.datasourcewiring.HibernateTestConfig;
+import eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.service.impl.CountryServiceImpl;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests for Spring Boot application trying out SOAP web services through Spring-WS.
  *
  * @author Chris de Vreeze
  */
-@SpringBootTest
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
+)
 class TrySpringWsApplicationTests {
+
+    @Autowired
+    private ApplicationContext applicationContext;
 
     @Test
     void contextLoads() {
+        assertThat(applicationContext)
+                .isNotNull()
+                .satisfies(appContext -> {
+                    assertThat(appContext.getBeansOfType(HibernateTestConfig.class)).hasSize(1);
+                    assertThat(appContext.getBeansOfType(HibernateConfig.class)).isEmpty();
+                    assertThat(appContext.getBeansOfType(CountryServiceImpl.class)).hasSize(1);
+                });
     }
 
 }

@@ -26,6 +26,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webservices.test.autoconfigure.server.WebServiceServerTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.ws.test.server.MockWebServiceClient;
@@ -43,10 +44,13 @@ import static org.springframework.ws.test.server.ResponseMatchers.*;
  * "Sliced" test for endpoint {@link CountryInfoEndpoint}.
  * <p>
  * See for example <a href="https://www.baeldung.com/spring-webserviceservertest">Spring WS Server Test</a>.
+ * <p>
+ * Also see the book "Testing Spring Boot Applications Demystified" by Philip Riecks.
  *
  * @author Chris de Vreeze
  */
 @WebServiceServerTest(CountryInfoEndpoint.class)
+@Import(MyWsConfigurer.class)
 class CountryInfoEndpointTest {
 
     private static final String TNS = "https://soap-service-free.mock.beeceptor.com/CountryInfoService";
@@ -58,7 +62,7 @@ class CountryInfoEndpointTest {
     private CountryService countryService;
 
     @Test
-    @DisplayName("should return all countries")
+    @DisplayName("should return all countries on valid request for countries")
     void shouldReturnCountries() throws IOException {
         // Given
         when(countryService.getCountries()).thenReturn(

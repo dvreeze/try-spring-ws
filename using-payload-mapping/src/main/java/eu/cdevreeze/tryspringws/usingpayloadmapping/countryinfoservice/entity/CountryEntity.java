@@ -89,4 +89,14 @@ public class CountryEntity {
     public void setNumericCode(int numericCode) {
         this.numericCode = numericCode;
     }
+
+    public static CountryEntity from(Integer id, String name, String alpha2Code, String alpha3Code, int numericCode) {
+        CountryEntity entity = new CountryEntity();
+        entity.setId(id);
+        entity.setName(name);
+        entity.setAlpha2Code(alpha2Code);
+        entity.setAlpha3Code(alpha3Code);
+        entity.setNumericCode(numericCode);
+        return entity;
+    }
 }

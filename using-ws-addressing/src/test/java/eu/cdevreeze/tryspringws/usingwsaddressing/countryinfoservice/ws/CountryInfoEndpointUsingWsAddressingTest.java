@@ -46,6 +46,8 @@ import static org.springframework.ws.test.server.ResponseMatchers.*;
  * "Sliced" test for endpoint {@link CountryInfoEndpointUsingWsAddressing}.
  * <p>
  * See for example <a href="https://www.baeldung.com/spring-webserviceservertest">Spring WS Server Test</a>.
+ * <p>
+ * Also see the book "Testing Spring Boot Applications Demystified" by Philip Riecks.
  *
  * @author Chris de Vreeze
  */

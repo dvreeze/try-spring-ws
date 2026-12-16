@@ -63,4 +63,12 @@ public class ContinentEntity {
     public void setCode(String code) {
         this.code = code;
     }
+
+    public static ContinentEntity from(Integer id, String name, String code) {
+        ContinentEntity entity = new ContinentEntity();
+        entity.setId(id);
+        entity.setName(name);
+        entity.setCode(code);
+        return entity;
+    }
 }
