@@ -44,7 +44,6 @@ import org.springframework.util.Assert;
 import org.xml.sax.InputSource;
 
 import javax.xml.namespace.QName;
-import java.io.IOException;
 import java.io.StringReader;
 import java.net.URI;
 import java.sql.Connection;
@@ -56,7 +55,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Tests for Spring Boot application trying out SOAP web services through Spring-WS.
  * <p>
- * Also see the book "Testing Spring Boot Applications Demystified" by Philip Riecks.
+ * This test uses a random server port, and an embedded H2 test database.
+ * <p>
+ * See the book "Testing Spring Boot Applications Demystified" by Philip Riecks.
  *
  * @author Chris de Vreeze
  */
@@ -102,13 +103,13 @@ class TrySpringWsApplicationTests {
     void tearDown() {
         EntityManagerFactory entityManagerFactory = applicationContext.getBean(EntityManagerFactory.class);
 
-        entityManagerFactory.runInTransaction(entityManager -> {
-            entityManager.runWithConnection((Connection connection) -> {
-                connection.setAutoCommit(false);
-                connection.createStatement().execute("DELETE FROM Country");
-                connection.createStatement().execute("DELETE FROM Continent");
-            });
-        });
+        entityManagerFactory.runInTransaction(entityManager ->
+                entityManager.runWithConnection((Connection connection) -> {
+                    connection.setAutoCommit(false);
+                    connection.createStatement().execute("DELETE FROM Country");
+                    connection.createStatement().execute("DELETE FROM Continent");
+                })
+        );
     }
 
     @Test
@@ -116,6 +117,7 @@ class TrySpringWsApplicationTests {
         assertThat(applicationContext)
                 .isNotNull()
                 .satisfies(appContext -> {
+                    // Embedded H2 test database, not the PostgreSQL database
                     assertThat(appContext.getBeansOfType(HibernateTestConfig.class)).hasSize(1);
                     assertThat(appContext.getBeansOfType(HibernateConfig.class)).isEmpty();
                     assertThat(appContext.getBeansOfType(CountryServiceImpl.class)).hasSize(1);
@@ -124,7 +126,7 @@ class TrySpringWsApplicationTests {
 
     @Test
     @DisplayName("should return all countries on valid request for countries")
-    void shouldReturnCountries() throws IOException {
+    void shouldReturnCountries() {
         // When & Then
         GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns"));
         GreenNodes.Element requestEnvelopeElem = wrapInRequestEnvelope(

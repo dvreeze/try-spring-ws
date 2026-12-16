@@ -28,7 +28,7 @@ import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * Hibernate configuration. Also see <a href="https://www.baeldung.com/hibernate-spring">Hibernate Spring</a>,
+ * Hibernate configuration. See <a href="https://www.baeldung.com/hibernate-spring">Hibernate Spring</a>,
  * but keep in mind that Spring Boot can easily autoconfigure these beans as well.
  *
  * @author Chris de Vreeze
