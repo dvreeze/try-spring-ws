@@ -139,9 +139,9 @@ class TrySpringWsApplicationTests {
                 elem(new QName(TNS, "ListOfCountryNamesByNameResponse", "tns"))
                         .plusChild(
                                 elem(new QName("ListOfCountryNamesByNameResult"))
-                                        .plusChild(new Country("NL", "Netherlands").toXml())
-                                        .plusChild(new Country("RU", "Russian Federation").toXml())
-                                        .plusChild(new Country("CH", "Switzerland").toXml())
+                                        .plusChild(new Country("NL", "NLD", 528, "Netherlands").toXml())
+                                        .plusChild(new Country("RU", "RUS", 643, "Russian Federation").toXml())
+                                        .plusChild(new Country("CH", "CHE", 756, "Switzerland").toXml())
                         ).withParentScopeIgnoringDefaultNS(NamespaceScope.empty());
 
         URI uri = URI.create(String.format("http://localhost:%d/services/CountryInfoService4", port));

@@ -63,7 +63,7 @@ public class CountryInfoEndpoint {
                 countries.stream()
                         .map(c -> {
                             var v = factory.createCountryCodeAndName();
-                            v.setSISOCode(c.isoCode());
+                            v.setSISOCode(c.alpha2Code());
                             v.setSName(c.name());
                             return v;
                         })

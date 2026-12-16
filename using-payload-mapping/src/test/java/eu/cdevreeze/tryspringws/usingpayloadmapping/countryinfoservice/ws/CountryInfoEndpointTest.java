@@ -67,9 +67,9 @@ class CountryInfoEndpointTest {
         // Given
         when(countryService.getCountries()).thenReturn(
                 List.of(
-                        new Country("NL", "Netherlands"),
-                        new Country("RU", "Russian Federation"),
-                        new Country("CH", "Switzerland")
+                        new Country("NL", "NLD", 528, "Netherlands"),
+                        new Country("RU", "RUS", 643, "Russian Federation"),
+                        new Country("CH", "CHE", 756, "Switzerland")
                 )
         );
 
@@ -81,9 +81,9 @@ class CountryInfoEndpointTest {
                 elem(new QName(TNS, "ListOfCountryNamesByNameResponse", "tns"))
                         .plusChild(
                                 elem(new QName("ListOfCountryNamesByNameResult"))
-                                        .plusChild(new Country("NL", "Netherlands").toXml())
-                                        .plusChild(new Country("RU", "Russian Federation").toXml())
-                                        .plusChild(new Country("CH", "Switzerland").toXml())
+                                        .plusChild(new Country("NL", "NLD", 528, "Netherlands").toXml())
+                                        .plusChild(new Country("RU", "RUS", 643, "Russian Federation").toXml())
+                                        .plusChild(new Country("CH", "CHE", 756, "Switzerland").toXml())
                         ).withParentScopeIgnoringDefaultNS(NamespaceScope.empty());
         Document expectedResponse = new Document(GreenNodes.Document.of(expectedResponseElem));
 

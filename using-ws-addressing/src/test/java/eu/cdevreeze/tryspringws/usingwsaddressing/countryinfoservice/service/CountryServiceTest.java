@@ -73,15 +73,15 @@ class CountryServiceTest {
                 .hasSize(3)
                 .anySatisfy(c -> {
                     assertThat(c.name()).isEqualTo("Netherlands");
-                    assertThat(c.isoCode()).isEqualTo("NL");
+                    assertThat(c.alpha2Code()).isEqualTo("NL");
                 })
                 .anySatisfy(c -> {
                     assertThat(c.name()).isEqualTo("Russian Federation");
-                    assertThat(c.isoCode()).isEqualTo("RU");
+                    assertThat(c.alpha2Code()).isEqualTo("RU");
                 })
                 .anySatisfy(c -> {
                     assertThat(c.name()).isEqualTo("Switzerland");
-                    assertThat(c.isoCode()).isEqualTo("CH");
+                    assertThat(c.alpha2Code()).isEqualTo("CH");
                 });
     }
 

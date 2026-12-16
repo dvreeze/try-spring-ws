@@ -55,7 +55,14 @@ public class CountryServiceImpl implements CountryService {
         return entityManager.createQuery(jpql, CountryEntity.class)
                 .getResultList()
                 .stream()
-                .map(v -> new Country(v.getAlpha2Code(), v.getName()))
+                .map(v ->
+                        new Country(
+                                v.getAlpha2Code(),
+                                v.getAlpha3Code(),
+                                v.getNumericCode(),
+                                v.getName()
+                        )
+                )
                 .sorted(Comparator.comparing(Country::name))
                 .collect(Collectors.collectingAndThen(Collectors.toList(), List::copyOf));
     }
