@@ -74,14 +74,17 @@ class CountryServiceTest {
                 .anySatisfy(c -> {
                     assertThat(c.name()).isEqualTo("Netherlands");
                     assertThat(c.alpha2Code()).isEqualTo("NL");
+                    assertThat(c.alpha3Code()).isEqualTo("NLD");
                 })
                 .anySatisfy(c -> {
                     assertThat(c.name()).isEqualTo("Russian Federation");
                     assertThat(c.alpha2Code()).isEqualTo("RU");
+                    assertThat(c.alpha3Code()).isEqualTo("RUS");
                 })
                 .anySatisfy(c -> {
                     assertThat(c.name()).isEqualTo("Switzerland");
                     assertThat(c.alpha2Code()).isEqualTo("CH");
+                    assertThat(c.alpha3Code()).isEqualTo("CHE");
                 });
     }
 
