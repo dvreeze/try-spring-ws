@@ -21,7 +21,6 @@ import eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.data.Cont
 import eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.data.Country;
 import eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.service.CountryService;
 import eu.cdevreeze.yaidom4j.core.NamespaceScope;
-import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.Element;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import org.springframework.ws.server.endpoint.annotation.Endpoint;
@@ -63,7 +62,7 @@ public class AlternativeCountryInfoEndpoint {
                                 )
                 ).build(NamespaceScope.of("tns", NS2));
 
-        return new Document(GreenNodes.Document.of(response)).documentElement();
+        return Element.of(response);
     }
 
     @PayloadRoot(localPart = "ListOfContinentsByName", namespace = NS2)
@@ -81,6 +80,6 @@ public class AlternativeCountryInfoEndpoint {
                                 )
                 ).build(NamespaceScope.of("tns", NS2));
 
-        return new Document(GreenNodes.Document.of(response)).documentElement();
+        return Element.of(response);
     }
 }
