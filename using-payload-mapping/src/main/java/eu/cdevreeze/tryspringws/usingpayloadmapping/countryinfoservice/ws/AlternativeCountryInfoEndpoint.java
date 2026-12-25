@@ -32,7 +32,7 @@ import org.springframework.ws.server.endpoint.annotation.ResponsePayload;
 import javax.xml.namespace.QName;
 
 import static eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.data.Constants.NS2;
-import static eu.cdevreeze.yaidom4j.dom.GreenNodes.elem;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.elem;
 
 /**
  * Country info SOAP web service endpoint, using yaidom4j.
@@ -58,10 +58,10 @@ public class AlternativeCountryInfoEndpoint {
                         elem(new QName("", "ListOfCountryNamesByNameResult"))
                                 .plusChildren(
                                         countries.stream()
-                                                .map(v -> v.toXml().asCanBeChild())
+                                                .map(v -> v.toXml().asCanBeChildBuilder())
                                                 .toList()
                                 )
-                ).withParentScopeIgnoringDefaultNS(NamespaceScope.of("tns", NS2));
+                ).build(NamespaceScope.of("tns", NS2));
 
         return new Document(GreenNodes.Document.of(response)).documentElement();
     }
@@ -76,10 +76,10 @@ public class AlternativeCountryInfoEndpoint {
                         elem(new QName("", "ListOfContinentsByNameResult"))
                                 .plusChildren(
                                         continents.stream()
-                                                .map(v -> v.toXml().asCanBeChild())
+                                                .map(v -> v.toXml().asCanBeChildBuilder())
                                                 .toList()
                                 )
-                ).withParentScopeIgnoringDefaultNS(NamespaceScope.of("tns", NS2));
+                ).build(NamespaceScope.of("tns", NS2));
 
         return new Document(GreenNodes.Document.of(response)).documentElement();
     }

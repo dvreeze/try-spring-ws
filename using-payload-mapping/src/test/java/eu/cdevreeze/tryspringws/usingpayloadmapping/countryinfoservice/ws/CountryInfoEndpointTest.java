@@ -18,7 +18,6 @@ package eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.ws;
 
 import eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.data.Country;
 import eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.service.CountryService;
-import eu.cdevreeze.yaidom4j.core.NamespaceScope;
 import eu.cdevreeze.yaidom4j.dom.Document;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.io.ImmutableDomSource;
@@ -35,7 +34,7 @@ import javax.xml.namespace.QName;
 import java.io.IOException;
 import java.util.List;
 
-import static eu.cdevreeze.yaidom4j.dom.GreenNodes.elem;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.elem;
 import static org.mockito.Mockito.when;
 import static org.springframework.ws.test.server.RequestCreators.withPayload;
 import static org.springframework.ws.test.server.ResponseMatchers.*;
@@ -74,7 +73,7 @@ class CountryInfoEndpointTest {
         );
 
         // When & Then
-        GreenNodes.Element requestElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns"));
+        GreenNodes.Element requestElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns")).build();
         Document request = new Document(GreenNodes.Document.of(requestElem));
 
         GreenNodes.Element expectedResponseElem =
@@ -84,7 +83,7 @@ class CountryInfoEndpointTest {
                                         .plusChild(new Country("NL", "NLD", 528, "Netherlands").toXml())
                                         .plusChild(new Country("RU", "RUS", 643, "Russian Federation").toXml())
                                         .plusChild(new Country("CH", "CHE", 756, "Switzerland").toXml())
-                        ).withParentScopeIgnoringDefaultNS(NamespaceScope.empty());
+                        ).build();
         Document expectedResponse = new Document(GreenNodes.Document.of(expectedResponseElem));
 
         mockWebServiceClient.sendRequest(withPayload(new ImmutableDomSource(request)))

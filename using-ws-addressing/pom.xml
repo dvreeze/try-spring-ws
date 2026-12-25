@@ -47,7 +47,7 @@
 		<dependency>
 			<groupId>eu.cdevreeze.yaidom4j</groupId>
 			<artifactId>yaidom4j</artifactId>
-			<version>0.102.0</version>
+			<version>1.0.0-M1</version>
 		</dependency>
 
 		<dependency>

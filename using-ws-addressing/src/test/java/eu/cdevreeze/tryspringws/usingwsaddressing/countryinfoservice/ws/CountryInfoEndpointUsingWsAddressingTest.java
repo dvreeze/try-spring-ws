@@ -18,8 +18,8 @@ package eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.ws;
 
 import eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.data.Country;
 import eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.service.CountryService;
-import eu.cdevreeze.yaidom4j.core.NamespaceScope;
 import eu.cdevreeze.yaidom4j.dom.Document;
+import eu.cdevreeze.yaidom4j.dom.ElementBuilder;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
 import eu.cdevreeze.yaidom4j.io.ImmutableDomSource;
 import org.junit.jupiter.api.DisplayName;
@@ -35,8 +35,8 @@ import javax.xml.namespace.QName;
 import java.io.IOException;
 import java.util.List;
 
-import static eu.cdevreeze.yaidom4j.dom.GreenNodes.elem;
-import static eu.cdevreeze.yaidom4j.dom.GreenNodes.text;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.elem;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.text;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 import static org.springframework.ws.test.server.RequestCreators.withSoapEnvelope;
@@ -78,7 +78,7 @@ class CountryInfoEndpointUsingWsAddressingTest {
         );
 
         // When & Then
-        GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns"));
+        GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns")).build();
         GreenNodes.Element requestEnvelopeElem = wrapInRequestEnvelope(
                 requestPayloadElem,
                 "http://country-service/",
@@ -93,7 +93,7 @@ class CountryInfoEndpointUsingWsAddressingTest {
                                         .plusChild(new Country("NL", "NLD", 528, "Netherlands").toXml())
                                         .plusChild(new Country("RU", "RUS", 643, "Russian Federation").toXml())
                                         .plusChild(new Country("CH", "CHE", 756, "Switzerland").toXml())
-                        ).withParentScopeIgnoringDefaultNS(NamespaceScope.empty());
+                        ).build();
         Document expectedResponse = new Document(GreenNodes.Document.of(expectedResponseElem));
 
         mockWebServiceClient.sendRequest(withSoapEnvelope(new ImmutableDomSource(requestEnvelope)))
@@ -106,7 +106,7 @@ class CountryInfoEndpointUsingWsAddressingTest {
     @DisplayName("cannot find an endpoint on an invalid wsa:To value")
     void shouldNotFindEndpointOnWrongWsaTo() {
         // When & Then
-        GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns"));
+        GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns")).build();
         String invalidWsaTo = "http://invalid-wsa-to/";
         GreenNodes.Element requestEnvelopeElem = wrapInRequestEnvelope(
                 requestPayloadElem,
@@ -125,7 +125,7 @@ class CountryInfoEndpointUsingWsAddressingTest {
     @DisplayName("cannot find an endpoint on an invalid wsa:Action value")
     void shouldNotFindEndpointOnWrongWsaAction() {
         // When & Then
-        GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns"));
+        GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns")).build();
         String invalidWsaAction = "http://country-service/invalid-wsa-action";
         GreenNodes.Element requestEnvelopeElem = wrapInRequestEnvelope(
                 requestPayloadElem,
@@ -156,8 +156,8 @@ class CountryInfoEndpointUsingWsAddressingTest {
                                 )
                 )
                 .plusChild(
-                        elem(new QName(SOAPENV_NS, "Body", "soapenv")).plusChild(requestPayloadElem)
+                        elem(new QName(SOAPENV_NS, "Body", "soapenv")).plusChild(ElementBuilder.of(requestPayloadElem))
                 )
-                .withParentScopeIgnoringDefaultNS(NamespaceScope.empty());
+                .build();
     }
 }

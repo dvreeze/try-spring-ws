@@ -22,9 +22,10 @@ import eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.datasourcew
 import eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.entity.ContinentEntity;
 import eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.entity.CountryEntity;
 import eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.service.impl.CountryServiceImpl;
-import eu.cdevreeze.yaidom4j.core.NamespaceScope;
 import eu.cdevreeze.yaidom4j.dom.Document;
+import eu.cdevreeze.yaidom4j.dom.ElementBuilder;
 import eu.cdevreeze.yaidom4j.dom.GreenNodes;
+import eu.cdevreeze.yaidom4j.dom.NodeBuilder;
 import eu.cdevreeze.yaidom4j.io.DocumentParser;
 import eu.cdevreeze.yaidom4j.io.DocumentParsers;
 import eu.cdevreeze.yaidom4j.io.DocumentPrinters;
@@ -48,8 +49,9 @@ import java.io.StringReader;
 import java.net.URI;
 import java.sql.Connection;
 
-import static eu.cdevreeze.yaidom4j.dom.GreenNodes.elem;
-import static eu.cdevreeze.yaidom4j.dom.GreenNodes.text;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.elem;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.text;
+import static eu.cdevreeze.yaidom4j.queryapi.ElementPredicates.hasLocalName;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -128,7 +130,7 @@ class TrySpringWsApplicationTests {
     @DisplayName("should return all countries on valid request for countries")
     void shouldReturnCountries() {
         // When & Then
-        GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns"));
+        GreenNodes.Element requestPayloadElem = elem(new QName(TNS, "ListOfCountryNamesByName", "tns")).build();
         GreenNodes.Element requestEnvelopeElem = wrapInRequestEnvelope(
                 requestPayloadElem,
                 "http://country-service/",
@@ -144,7 +146,7 @@ class TrySpringWsApplicationTests {
                                         .plusChild(new Country("NL", "NLD", 528, "Netherlands").toXml())
                                         .plusChild(new Country("RU", "RUS", 643, "Russian Federation").toXml())
                                         .plusChild(new Country("CH", "CHE", 756, "Switzerland").toXml())
-                        ).withParentScopeIgnoringDefaultNS(NamespaceScope.empty());
+                        ).build();
 
         URI uri = URI.create(String.format("http://localhost:%d/services/CountryInfoService4", port));
         RestTestClient.ResponseSpec responseSpec = restTestClient.post()
@@ -165,7 +167,7 @@ class TrySpringWsApplicationTests {
                                     .documentElement()
                                     .greenTreeNode();
                     GreenNodes.Element responseElem = responseEnvelopeElem
-                            .childElementStream(GreenNodes.Element.hasLocalName("Body"))
+                            .childElementStream(hasLocalName("Body"))
                             .flatMap(GreenNodes.Element::childElementStream)
                             .findFirst()
                             .orElseThrow();
@@ -191,23 +193,24 @@ class TrySpringWsApplicationTests {
                                 )
                 )
                 .plusChild(
-                        elem(new QName(SOAPENV_NS, "Body", "soapenv")).plusChild(requestPayloadElem)
+                        elem(new QName(SOAPENV_NS, "Body", "soapenv")).plusChild(ElementBuilder.of(requestPayloadElem))
                 )
-                .withParentScopeIgnoringDefaultNS(NamespaceScope.empty());
+                .build();
     }
 
     // Apparently needed to trim the sISOCode text node values!
     private GreenNodes.Element trimTextNodes(GreenNodes.Element element) {
         // Recursive
-        return element.withChildren(
+        return ElementBuilder.of(element).withChildren(
                 element.children().stream()
                         .map(ch -> switch (ch) {
                             case GreenNodes.Element che -> trimTextNodes(che);
                             case GreenNodes.Text cht -> new GreenNodes.Text(cht.value().strip());
                             default -> ch;
                         })
-                        .map(GreenNodes.Node::asCanBeChild)
+                        .map(NodeBuilder::of)
+                        .map(NodeBuilder::asCanBeChildBuilder)
                         .toList()
-        );
+        ).build();
     }
 }

@@ -31,7 +31,7 @@ import org.springframework.ws.soap.addressing.server.annotation.Address;
 import javax.xml.namespace.QName;
 
 import static eu.cdevreeze.tryspringws.usingwsaddressing.countryinfoservice.data.Constants.NS4;
-import static eu.cdevreeze.yaidom4j.dom.GreenNodes.elem;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.elem;
 
 /**
  * Country info SOAP web service endpoint, using yaidom4j and WS-Addressing.
@@ -58,10 +58,10 @@ public class CountryInfoEndpointUsingWsAddressing {
                         elem(new QName("", "ListOfCountryNamesByNameResult"))
                                 .plusChildren(
                                         countries.stream()
-                                                .map(v -> v.toXml().asCanBeChild())
+                                                .map(v -> v.toXml().asCanBeChildBuilder())
                                                 .toList()
                                 )
-                ).withParentScopeIgnoringDefaultNS(NamespaceScope.of("tns", NS4));
+                ).build(NamespaceScope.of("tns", NS4));
     }
 
     @Action(value = "http://country-service/getContinents", output = "http://country-service/getContinentsOutput")
@@ -74,9 +74,9 @@ public class CountryInfoEndpointUsingWsAddressing {
                         elem(new QName("", "ListOfContinentsByNameResult"))
                                 .plusChildren(
                                         continents.stream()
-                                                .map(v -> v.toXml().asCanBeChild())
+                                                .map(v -> v.toXml().asCanBeChildBuilder())
                                                 .toList()
                                 )
-                ).withParentScopeIgnoringDefaultNS(NamespaceScope.of("tns", NS4));
+                ).build(NamespaceScope.of("tns", NS4));
     }
 }

@@ -16,13 +16,12 @@
 
 package eu.cdevreeze.tryspringws.usingpayloadmapping.countryinfoservice.data;
 
-import eu.cdevreeze.yaidom4j.core.NamespaceScope;
-import eu.cdevreeze.yaidom4j.dom.GreenNodes;
+import eu.cdevreeze.yaidom4j.dom.ElementBuilder;
 
 import javax.xml.namespace.QName;
 
-import static eu.cdevreeze.yaidom4j.dom.GreenNodes.elem;
-import static eu.cdevreeze.yaidom4j.dom.GreenNodes.text;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.elem;
+import static eu.cdevreeze.yaidom4j.dom.NodeBuilder.text;
 
 /**
  * Immutable country DTO. Besides the country name, it contains the alpha-2 code, alpha-3 code and numeric code,
@@ -33,11 +32,9 @@ import static eu.cdevreeze.yaidom4j.dom.GreenNodes.text;
 public record Country(String alpha2Code, String alpha3Code, int numericCode, String name) {
 
     /**
-     * Converts this record to a {@link GreenNodes.Element}, without any regard to namespaces that might be in scope.
-     * Hence, consider using method {@link GreenNodes.Element#withParentScopeIgnoringDefaultNS(NamespaceScope)} once ready
-     * constructing an element tree.
+     * Converts this record to an {@link ElementBuilder}.
      */
-    public GreenNodes.Element toXml() {
+    public ElementBuilder toXml() {
         return elem(new QName("", "tCountryCodeAndName"))
                 .plusChild(elem(new QName("", "sISOCode")).plusChild(text(alpha2Code)))
                 .plusChild(elem(new QName("", "sName")).plusChild(text(name)));
